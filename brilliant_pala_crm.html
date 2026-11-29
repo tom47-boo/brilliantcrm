@@ -1,0 +1,2911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Brilliant Pala — Leads CRM</title>
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              500: '#4f46e5',
+              600: '#4338ca',
+              700: '#3730a3',
+              900: '#1e1b4b',
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Top Navigation Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="w-full px-4 sm:px-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 py-3">
+        <!-- Left: Mobile Sidebar Toggle + Brand Logo -->
+        <div class="flex items-center gap-3">
+          <button
+            id="btnToggleSidebar"
+            type="button"
+            class="lg:hidden p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 transition"
+            aria-label="Toggle Sidebar"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-600 to-brand-900 flex items-center justify-center text-white shadow-md shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight leading-tight">Brilliant Pala CRM</h1>
+            <p class="text-[11px] sm:text-xs text-slate-500 font-medium">Admissions, Courses &amp; Callbacks</p>
+          </div>
+        </div>
+
+        <!-- Right: Header Action Buttons -->
+        <div class="flex items-center gap-2">
+          <button
+            id="btnOpenUpload"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-brand-200 bg-brand-50 text-brand-700 text-xs sm:text-sm font-semibold hover:bg-brand-100 active:scale-[0.98] transition"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M16 8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            <span class="hidden sm:inline">Upload</span>
+          </button>
+
+          <button
+            id="btnOpenAddModal"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-600 text-white text-xs sm:text-sm font-semibold shadow-sm hover:bg-brand-700 active:scale-[0.98] transition"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            <span>Add Lead</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- App Shell: Left Sidebar + Main Workspace -->
+  <div class="flex flex-1 relative">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebarBackdrop" class="fixed inset-0 bg-slate-900/40 z-30 hidden lg:hidden"></div>
+
+    <!-- Left Sidebar: Views, Level 1 Status Tags, Level 2 Course Tags & Edit Tags Button -->
+    <aside
+      id="leftSidebar"
+      class="fixed lg:sticky top-0 lg:top-[65px] left-0 z-40 lg:z-20 h-screen lg:h-[calc(100vh-65px)] w-72 bg-white border-r border-slate-200 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out shrink-0"
+    >
+      <!-- Sidebar Mobile Header -->
+      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-100 lg:hidden">
+        <span class="text-sm font-bold text-slate-900">Navigation &amp; Tags</span>
+        <button id="btnCloseSidebar" type="button" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Scrollable Sidebar Content -->
+      <div class="flex-1 overflow-y-auto p-4 space-y-6">
+
+        <!-- Primary Workspace Views -->
+        <div class="space-y-1">
+          <p class="px-2 text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Workspace</p>
+          <button
+            id="navViewLeads"
+            type="button"
+            class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold transition bg-brand-50 text-brand-700"
+          >
+            <span class="flex items-center gap-2.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+              All Leads
+            </span>
+            <span id="sidebarTotalCount" class="px-2 py-0.5 text-xs rounded-full bg-brand-100 text-brand-700 font-bold">0</span>
+          </button>
+
+          <button
+            id="navViewCalendar"
+            type="button"
+            class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold transition text-slate-600 hover:bg-slate-50"
+          >
+            <span class="flex items-center gap-2.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              Callback Calendar
+            </span>
+            <span id="sidebarReminderCount" class="px-2 py-0.5 text-xs rounded-full bg-amber-100 text-amber-700 font-bold">0</span>
+          </button>
+        </div>
+
+        <!-- Edit Tags Action Button -->
+        <div>
+          <button
+            id="btnOpenTagManager"
+            type="button"
+            class="w-full flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition shadow-sm"
+          >
+            <svg class="w-4 h-4 text-brand-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+            </svg>
+            Edit Tags (Status &amp; Courses)
+          </button>
+        </div>
+
+        <!-- Level 1: Lead Status Pipeline Filters -->
+        <div>
+          <div class="flex items-center justify-between px-2 mb-2">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">1. Lead Status</p>
+            <button type="button" data-open-tag-tab="status" class="text-[11px] font-semibold text-brand-600 hover:text-brand-700">
+              + Edit
+            </button>
+          </div>
+          <div id="sidebarStatusList" class="space-y-1">
+            <!-- Dynamically populated Level 1 Status items -->
+          </div>
+        </div>
+
+        <!-- Level 2: Course Tags Filters -->
+        <div>
+          <div class="flex items-center justify-between px-2 mb-2">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">2. Course Tags</p>
+            <button type="button" data-open-tag-tab="course" class="text-[11px] font-semibold text-brand-600 hover:text-brand-700">
+              + Edit
+            </button>
+          </div>
+          <div id="sidebarCourseList" class="space-y-1">
+            <!-- Dynamically populated Level 2 Course items -->
+          </div>
+        </div>
+
+      </div>
+    </aside>
+
+    <!-- Main Workspace Area -->
+    <main class="flex-1 min-w-0 p-4 sm:p-6 space-y-5">
+
+      <!-- ==================================================== -->
+      <!-- VIEW 1: LEADS MANAGEMENT VIEW                        -->
+      <!-- ==================================================== -->
+      <div id="leadsViewContainer" class="space-y-5">
+
+        <!-- KPI Summary Cards -->
+        <section class="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4" aria-label="Lead Statistics">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center justify-between">
+            <div>
+              <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Total Leads</p>
+              <p id="statTotal" class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">0</p>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center justify-between">
+            <div>
+              <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Added Today</p>
+              <p id="statToday" class="text-2xl sm:text-3xl font-bold text-emerald-600 mt-1">0</p>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center justify-between">
+            <div>
+              <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Fee Paid</p>
+              <p id="statFeePaid" class="text-2xl sm:text-3xl font-bold text-brand-600 mt-1">0</p>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+          </div>
+
+          <div
+            id="cardCallbacksStat"
+            class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center justify-between cursor-pointer hover:border-amber-300 transition"
+            title="Click to open Callback Calendar"
+          >
+            <div>
+              <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Due Callbacks</p>
+              <p id="statCallbacks" class="text-2xl sm:text-3xl font-bold text-amber-600 mt-1">0</p>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+              </svg>
+            </div>
+          </div>
+        </section>
+
+        <!-- Instant Quick-Add Lead Strip -->
+        <section class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              <h2 class="text-sm font-semibold text-slate-800">Quick Add Lead</h2>
+              <span class="text-xs text-slate-400 hidden sm:inline">&bull; Auto-tracks date &amp; time added</span>
+            </div>
+          </div>
+          <form id="quickAddForm" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-12 gap-2.5">
+            <div class="xl:col-span-2">
+              <input
+                type="text"
+                id="qaStudentId"
+                placeholder="Student ID (Opt.)"
+                class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500 bg-slate-50/50 font-mono"
+              />
+            </div>
+            <div class="xl:col-span-2">
+              <input
+                type="text"
+                id="qaName"
+                required
+                placeholder="Student Name *"
+                class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500 bg-slate-50/50"
+              />
+            </div>
+            <div class="xl:col-span-2">
+              <input
+                type="tel"
+                id="qaPhone"
+                required
+                placeholder="Phone Number *"
+                class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500 bg-slate-50/50"
+              />
+            </div>
+            <div class="xl:col-span-2">
+              <select
+                id="qaStatus"
+                class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500 bg-slate-50/50 text-slate-700"
+              ></select>
+            </div>
+            <div class="xl:col-span-2">
+              <select
+                id="qaCourse"
+                class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500 bg-slate-50/50 text-slate-700"
+              ></select>
+            </div>
+            <div class="xl:col-span-2">
+              <button
+                type="submit"
+                class="w-full h-full px-4 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 active:scale-[0.98] transition flex items-center justify-center gap-1.5"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                </svg>
+                Quick Add
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Active Filters, Date Range & Bulk Actions Bar -->
+        <section class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <!-- Active Filter Chips -->
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-semibold text-slate-500">Active View:</span>
+              <div id="activeFilterChips" class="flex items-center gap-1.5 flex-wrap"></div>
+              <button id="btnClearFilters" type="button" class="hidden text-xs font-semibold text-rose-600 hover:text-rose-700 ml-1 underline">
+                Reset All
+              </button>
+            </div>
+
+            <!-- Date & Sort Dropdowns -->
+            <div class="flex items-center gap-2 flex-wrap">
+              <select
+                id="dateFilter"
+                class="px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500"
+              >
+                <option value="all">All Dates</option>
+                <option value="today">Added Today</option>
+                <option value="7days">Last 7 Days</option>
+                <option value="30days">Last 30 Days</option>
+              </select>
+
+              <select
+                id="sortSelect"
+                class="px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500"
+              >
+                <option value="newest">Newest Added</option>
+                <option value="oldest">Oldest Added</option>
+                <option value="name">Name (A&ndash;Z)</option>
+                <option value="reminder">Upcoming Callback</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Bulk Action Bar (Visible when rows are checked) -->
+          <div id="bulkActionBar" class="hidden items-center justify-between flex-wrap gap-2 bg-brand-50 border border-brand-200 rounded-xl px-4 py-2.5">
+            <div class="text-sm font-semibold text-brand-900">
+              <span id="selectedCount">0</span> lead(s) selected
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <select id="bulkStatusSelect" class="px-2.5 py-1.5 text-xs rounded-lg border border-brand-200 bg-white text-slate-700">
+                <option value="">Set Status...</option>
+              </select>
+              <select id="bulkCourseSelect" class="px-2.5 py-1.5 text-xs rounded-lg border border-brand-200 bg-white text-slate-700">
+                <option value="">Add Course Tag...</option>
+              </select>
+              <button
+                id="btnApplyBulkUpdate"
+                type="button"
+                class="px-3 py-1.5 rounded-lg bg-brand-600 text-white text-xs font-semibold hover:bg-brand-700 transition"
+              >
+                Apply
+              </button>
+              <button
+                id="btnBulkExport"
+                type="button"
+                class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
+                </svg>
+                Export Selected
+              </button>
+              <button
+                id="btnBulkDelete"
+                type="button"
+                class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-semibold hover:bg-rose-700 transition"
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Leads Data List (Desktop Table & Mobile Cards) -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <!-- Leads Card Top Bar: Search Bar, Count & Export Button -->
+          <div class="p-4 border-b border-slate-100 bg-slate-50/60 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <!-- Search Bar (Name, Phone Number, or Student ID) -->
+              <div class="relative flex-1 max-w-md">
+                <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z" />
+                </svg>
+                <input
+                  type="text"
+                  id="searchInput"
+                  placeholder="Search by Name, Phone Number, or Student ID..."
+                  class="w-full pl-10 pr-9 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500 bg-white transition"
+                />
+                <button
+                  id="btnClearSearch"
+                  type="button"
+                  class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600"
+                  title="Clear search"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+
+              <!-- Right: Export CSV / Export Selected Button -->
+              <div class="flex items-center justify-between sm:justify-end gap-3">
+                <p class="text-xs sm:text-sm text-slate-600 font-medium whitespace-nowrap">
+                  Showing <span id="visibleCount" class="font-bold text-slate-900">0</span> leads
+                </p>
+                <button
+                  id="btnExportCsv"
+                  type="button"
+                  class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-50 active:scale-[0.98] transition shadow-sm shrink-0"
+                  title="Download leads as CSV (downloads selected leads if ticked)"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
+                  </svg>
+                  <span id="exportBtnLabel">Export CSV</span>
+                </button>
+              </div>
+            </div>
+            <p class="text-[11px] text-slate-400 hidden sm:block">Tip: Tick checkboxes to export specific leads, click Student ID to add/edit inline, or click the Bell icon to schedule a callback</p>
+          </div>
+
+          <!-- Desktop Table -->
+          <div class="hidden md:block overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                  <th class="py-3 pl-4 pr-2 w-10">
+                    <input type="checkbox" id="selectAllCheckbox" class="rounded border-slate-300 text-brand-600 focus:ring-brand-500 w-4 h-4 cursor-pointer" />
+                  </th>
+                  <th class="py-3 px-3">Student ID</th>
+                  <th class="py-3 px-3">Lead / Contact</th>
+                  <th class="py-3 px-3">Lead Status (L1)</th>
+                  <th class="py-3 px-3 text-center">Fee Paid</th>
+                  <th class="py-3 px-3">Course Tags (L2)</th>
+                  <th class="py-3 px-3">Callback Reminder</th>
+                  <th class="py-3 px-3">Date Added</th>
+                  <th class="py-3 px-3 text-right pr-5">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="leadsTableBody" class="divide-y divide-slate-100 text-sm">
+                <!-- Dynamically rendered rows -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Mobile Card View -->
+          <div id="leadsMobileList" class="md:hidden divide-y divide-slate-100">
+            <!-- Dynamically rendered cards -->
+          </div>
+
+          <!-- Empty State -->
+          <div id="emptyState" class="hidden py-14 px-6 text-center">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mb-3">
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+            </div>
+            <h3 class="text-base font-semibold text-slate-800">No leads found</h3>
+            <p class="text-sm text-slate-500 mt-1 max-w-sm mx-auto">Try clearing your filters or search query, or add a new lead above.</p>
+          </div>
+        </section>
+      </div>
+
+      <!-- ==================================================== -->
+      <!-- VIEW 2: CALLBACK CALENDAR VIEW                       -->
+      <!-- ==================================================== -->
+      <div id="calendarViewContainer" class="hidden space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900">Callback &amp; Reminder Calendar</h2>
+            <p class="text-xs sm:text-sm text-slate-500">Track scheduled student follow-ups and callbacks by date &amp; time</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btnCalToday" type="button" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50 transition">
+              Today
+            </button>
+            <div class="inline-flex items-center rounded-xl border border-slate-200 bg-white overflow-hidden">
+              <button id="btnCalPrev" type="button" class="p-2 hover:bg-slate-50 text-slate-600" aria-label="Previous Month">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                </svg>
+              </button>
+              <span id="calMonthLabel" class="px-3 text-xs sm:text-sm font-bold text-slate-800 min-w-[130px] text-center">Month Year</span>
+              <button id="btnCalNext" type="button" class="p-2 hover:bg-slate-50 text-slate-600" aria-label="Next Month">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+          <!-- Monthly Calendar Grid -->
+          <div class="xl:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="grid grid-cols-7 bg-slate-50 border-b border-slate-200 text-center text-[11px] font-bold text-slate-500 uppercase py-2.5">
+              <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+            </div>
+            <div id="calendarGrid" class="grid grid-cols-7 divide-x divide-y divide-slate-100">
+              <!-- Dynamically rendered calendar cells -->
+            </div>
+          </div>
+
+          <!-- Selected Day & Upcoming Agenda Panel -->
+          <div class="xl:col-span-4 space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
+                <div>
+                  <p class="text-[11px] font-bold uppercase tracking-wider text-brand-600">Selected Date</p>
+                  <h3 id="selectedDateHeading" class="text-base font-bold text-slate-900">Today</h3>
+                </div>
+                <span id="selectedDateCount" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700">0</span>
+              </div>
+              <div id="selectedDateList" class="space-y-2.5 max-h-[340px] overflow-y-auto">
+                <!-- Callbacks for selected date -->
+              </div>
+            </div>
+
+            <!-- All Pending Callbacks Summary -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+              <h3 class="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                All Pending Callbacks
+              </h3>
+              <div id="allPendingCallbacksList" class="space-y-2 max-h-[260px] overflow-y-auto">
+                <!-- Pending reminders list -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ==================================================== -->
+  <!-- MODAL 1: CREATE / EDIT LEAD                          -->
+  <!-- ==================================================== -->
+  <div id="leadModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xl max-h-[92vh] overflow-y-auto border border-slate-200">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 sticky top-0 bg-white z-10">
+        <h3 id="leadModalTitle" class="text-lg font-bold text-slate-900">Add New Lead</h3>
+        <button type="button" data-close-modal="leadModal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="leadForm" class="p-6 space-y-4">
+        <input type="hidden" id="editLeadId" />
+
+        <!-- Student ID & Full Name -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="sm:col-span-1">
+            <label for="leadStudentId" class="block text-xs font-semibold text-slate-700 mb-1">Student ID</label>
+            <input type="text" id="leadStudentId" placeholder="e.g. BP-2026-101" class="w-full px-3.5 py-2.5 text-sm font-mono rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+          <div class="sm:col-span-2">
+            <label for="leadName" class="block text-xs font-semibold text-slate-700 mb-1">Full Name *</label>
+            <input type="text" id="leadName" required placeholder="e.g. Meera Krishnan" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+        </div>
+
+        <!-- Phone & Email -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="leadPhone" class="block text-xs font-semibold text-slate-700 mb-1">Phone Number *</label>
+            <input type="tel" id="leadPhone" required placeholder="+91 98470 00000" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+          <div>
+            <label for="leadEmail" class="block text-xs font-semibold text-slate-700 mb-1">Email Address</label>
+            <input type="email" id="leadEmail" placeholder="student@example.com" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+        </div>
+
+        <!-- Level 1: Lead Status & Date Added -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="leadStatus" class="block text-xs font-semibold text-slate-700 mb-1">Lead Status (Level 1) *</label>
+            <select id="leadStatus" required class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-brand-500"></select>
+          </div>
+          <div>
+            <label for="leadDateAdded" class="block text-xs font-semibold text-slate-700 mb-1">Date Added</label>
+            <input type="datetime-local" id="leadDateAdded" required class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+        </div>
+
+        <!-- Dedicated Fee Paid Tick Toggle (Synced with Lead Status) -->
+        <label for="leadFeePaid" class="flex items-center justify-between p-3 rounded-xl border border-emerald-200 bg-emerald-50/50 cursor-pointer hover:bg-emerald-50 transition">
+          <div class="flex items-center gap-2.5">
+            <input type="checkbox" id="leadFeePaid" class="w-4 h-4 rounded border-emerald-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer" />
+            <div>
+              <span class="block text-xs font-bold text-emerald-900">Fee Paid</span>
+              <span class="block text-[11px] text-emerald-700">Tick to mark fee as paid (automatically syncs with Lead Status)</span>
+            </div>
+          </div>
+          <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Synced</span>
+        </label>
+
+        <!-- Level 2: Course Tags Multi-Select -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Course Tags (Level 2) &mdash; Click to select</label>
+          <div id="modalCourseTagsPicker" class="flex flex-wrap gap-1.5 p-3 rounded-xl border border-slate-200 bg-slate-50/50 max-h-36 overflow-y-auto">
+            <!-- Dynamically populated selectable course tag buttons -->
+          </div>
+        </div>
+
+        <!-- Callback Reminder Section -->
+        <div class="p-3.5 rounded-xl bg-amber-50/60 border border-amber-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-amber-900 flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              Callback Reminder (Optional)
+            </span>
+            <button type="button" id="btnClearModalReminder" class="text-[11px] font-semibold text-amber-700 hover:underline">Clear</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="leadReminderDate" class="block text-[11px] font-semibold text-amber-900 mb-1">Callback Date &amp; Time</label>
+              <input type="datetime-local" id="leadReminderDate" class="w-full px-3 py-2 text-xs sm:text-sm rounded-lg border border-amber-200 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+            <div>
+              <label for="leadReminderNote" class="block text-[11px] font-semibold text-amber-900 mb-1">Reminder Note</label>
+              <input type="text" id="leadReminderNote" placeholder="e.g. Call back about fee payment" class="w-full px-3 py-2 text-xs sm:text-sm rounded-lg border border-amber-200 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Notes -->
+        <div>
+          <label for="leadNotes" class="block text-xs font-semibold text-slate-700 mb-1">General Notes / Remarks</label>
+          <textarea id="leadNotes" rows="2" placeholder="e.g. Interested in Pala hostel facility..." class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500"></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
+          <button type="button" data-close-modal="leadModal" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 text-sm font-medium hover:bg-slate-50 transition">
+            Cancel
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-600 text-white text-sm font-semibold hover:bg-brand-700 shadow-sm transition">
+            Save Lead
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================================================== -->
+  <!-- MODAL 2: EDIT TAGS MANAGER (BOTH LEVELS)             -->
+  <!-- ==================================================== -->
+  <div id="tagManagerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col border border-slate-200 overflow-hidden">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">Edit Tags</h3>
+          <p class="text-xs text-slate-500">Add, rename, or remove Lead Status &amp; Course tags</p>
+        </div>
+        <button type="button" data-close-modal="tagManagerModal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Tabs for Level 1 vs Level 2 -->
+      <div class="flex border-b border-slate-200 px-6 bg-slate-50/70">
+        <button
+          id="tabManageStatus"
+          type="button"
+          class="py-3 px-4 text-xs sm:text-sm font-bold border-b-2 border-brand-600 text-brand-700 transition"
+        >
+          1. Lead Status Tags
+        </button>
+        <button
+          id="tabManageCourse"
+          type="button"
+          class="py-3 px-4 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-700 transition"
+        >
+          2. Course Tags
+        </button>
+      </div>
+
+      <!-- Add New Tag Form -->
+      <div class="p-5 border-b border-slate-100 bg-white">
+        <form id="addTagForm" class="flex gap-2">
+          <input
+            type="text"
+            id="newTagNameInput"
+            required
+            placeholder="Enter new tag name..."
+            class="flex-1 px-3.5 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500"
+          />
+          <button
+            type="submit"
+            class="px-4 py-2 rounded-xl bg-brand-600 text-white text-sm font-semibold hover:bg-brand-700 transition shrink-0"
+          >
+            + Add Tag
+          </button>
+        </form>
+      </div>
+
+      <!-- Editable Tag List -->
+      <div id="tagManagerList" class="flex-1 overflow-y-auto p-5 space-y-2">
+        <!-- Dynamically rendered editable rows -->
+      </div>
+
+      <div class="px-6 py-3.5 border-t border-slate-100 bg-slate-50 flex justify-end">
+        <button type="button" data-close-modal="tagManagerModal" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 transition">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================================================== -->
+  <!-- MODAL 3: QUICK CALLBACK REMINDER MODAL               -->
+  <!-- ==================================================== -->
+  <div id="reminderModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md border border-slate-200 overflow-hidden">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Set Callback Reminder</h3>
+          <p id="reminderModalLeadName" class="text-xs text-slate-500 font-medium"></p>
+        </div>
+        <button type="button" data-close-modal="reminderModal" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <form id="reminderForm" class="p-6 space-y-4">
+        <input type="hidden" id="reminderLeadId" />
+        <div>
+          <label for="quickReminderDate" class="block text-xs font-semibold text-slate-700 mb-1">Callback Date &amp; Time *</label>
+          <input type="datetime-local" id="quickReminderDate" required class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        </div>
+        <div>
+          <label for="quickReminderNote" class="block text-xs font-semibold text-slate-700 mb-1">Callback Note</label>
+          <input type="text" id="quickReminderNote" placeholder="e.g. Call back regarding registration support" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        </div>
+        <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+          <button type="button" id="btnRemoveReminder" class="text-xs font-semibold text-rose-600 hover:underline">Remove Reminder</button>
+          <div class="flex gap-2">
+            <button type="button" data-close-modal="reminderModal" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-700 text-sm font-medium hover:bg-slate-50">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-amber-600 text-white text-sm font-semibold hover:bg-amber-700 transition">Save Reminder</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================================================== -->
+  <!-- MODAL 4: UPLOAD LEADS (CSV / PASTE)                  -->
+  <!-- ==================================================== -->
+  <div id="uploadModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xl max-h-[92vh] overflow-y-auto border border-slate-200">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 sticky top-0 bg-white z-10">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">Upload Leads</h3>
+          <p class="text-xs text-slate-500">Import CSV file or paste rows from Excel / Google Sheets</p>
+        </div>
+        <button type="button" data-close-modal="uploadModal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <!-- File Dropzone -->
+        <div
+          id="csvDropZone"
+          class="border-2 border-dashed border-slate-300 rounded-2xl p-5 text-center hover:border-brand-500 hover:bg-brand-50/30 transition cursor-pointer"
+        >
+          <input type="file" id="csvFileInput" accept=".csv,.txt" class="hidden" />
+          <div class="w-11 h-11 mx-auto rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center mb-2.5">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M16 8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+          </div>
+          <p class="text-sm font-semibold text-slate-800">Click to choose a CSV file or drag &amp; drop</p>
+          <p class="text-xs text-slate-500 mt-1">Columns: <span class="font-medium text-slate-700">Student ID, Name, Phone, Email, Status, Courses, Notes</span></p>
+          <button
+            type="button"
+            id="btnDownloadSample"
+            class="mt-2.5 inline-flex items-center gap-1 text-xs font-semibold text-brand-600 hover:text-brand-700 underline"
+          >
+            Download Sample CSV Template
+          </button>
+        </div>
+
+        <!-- Paste Area -->
+        <div>
+          <label for="pasteCsvArea" class="block text-xs font-semibold text-slate-700 mb-1">Or paste rows directly (CSV or Tab-separated):</label>
+          <textarea
+            id="pasteCsvArea"
+            rows="4"
+            placeholder="Student ID, Name, Phone, Email, Status, Courses, Notes&#10;BP-2026-201, Ananya Menon, 9847011223, ananya@mail.com, Initial Enquiry, NEET Rep, Called today"
+            class="w-full px-3.5 py-2.5 text-xs font-mono rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500 bg-slate-50/50"
+          ></textarea>
+        </div>
+
+        <!-- Default Batch Status & Course -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="uploadDefaultStatus" class="block text-xs font-semibold text-slate-700 mb-1">Default Status (if blank)</label>
+            <select id="uploadDefaultStatus" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white"></select>
+          </div>
+          <div>
+            <label for="uploadBatchCourse" class="block text-xs font-semibold text-slate-700 mb-1">Add Course Tag to All (Opt.)</label>
+            <select id="uploadBatchCourse" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white">
+              <option value="">-- None --</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="uploadPreviewBox" class="hidden rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-xs text-emerald-800">
+          <p class="font-semibold" id="uploadPreviewText">Ready to import 0 leads.</p>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
+          <button type="button" data-close-modal="uploadModal" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 text-sm font-medium hover:bg-slate-50 transition">
+            Cancel
+          </button>
+          <button type="button" id="btnConfirmImport" class="px-5 py-2.5 rounded-xl bg-brand-600 text-white text-sm font-semibold hover:bg-brand-700 shadow-sm transition">
+            Import Leads
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================================================== -->
+  <!-- MODAL 5: CUSTOM DELETE CONFIRMATION                  -->
+  <!-- ==================================================== -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm border border-slate-200 p-6 space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+          </svg>
+        </div>
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Confirm Delete</h3>
+          <p id="confirmMessage" class="text-xs text-slate-500 mt-0.5">This action cannot be undone.</p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button type="button" data-close-modal="confirmModal" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-700 text-sm font-medium hover:bg-slate-50 transition">
+          Cancel
+        </button>
+        <button type="button" id="btnConfirmDeleteAction" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700 transition">
+          Delete
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- ==================================================== -->
+  <!-- APPLICATION LOGIC                                    -->
+  <!-- ==================================================== -->
+  <script>
+    (() => {
+      // ==========================================
+      // 1. Storage Keys & Default Seed Data
+      // ==========================================
+      const STORAGE_KEYS = {
+        leads: 'brilliant_pala_crm_leads_v2',
+        statusTags: 'brilliant_pala_crm_status_tags_v2',
+        courseTags: 'brilliant_pala_crm_course_tags_v2'
+      };
+
+      const DEFAULT_STATUS_TAGS = [
+        'Initial Enquiry',
+        'Details Shared',
+        'Registration Completed',
+        'Registration Support Request',
+        'Fee Paid'
+      ];
+
+      const DEFAULT_COURSE_TAGS = [
+        'BTC 5-10',
+        'BTC +1 & +2',
+        'Foundation',
+        'Integrated',
+        'Long Term 2 year',
+        'Long Term 1 year',
+        'NEET Rep',
+        'JEE Rep',
+        'BTS JEE',
+        'BTS NEET',
+        'Crash Med & Eng',
+        'Crash Barch',
+        'Crash IISER',
+        'Crash CUET'
+      ];
+
+      const STATUS_STYLES = {
+        'initial enquiry': 'bg-slate-100 text-slate-700 border-slate-200',
+        'details shared': 'bg-sky-50 text-sky-700 border-sky-200',
+        'registration completed': 'bg-indigo-50 text-indigo-700 border-indigo-200',
+        'registration support request': 'bg-amber-50 text-amber-800 border-amber-200',
+        'fee paid': 'bg-emerald-50 text-emerald-700 border-emerald-200'
+      };
+
+      const COURSE_PALETTE = [
+        'bg-violet-50 text-violet-700 border-violet-200',
+        'bg-blue-50 text-blue-700 border-blue-200',
+        'bg-teal-50 text-teal-700 border-teal-200',
+        'bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200',
+        'bg-cyan-50 text-cyan-700 border-cyan-200',
+        'bg-orange-50 text-orange-700 border-orange-200'
+      ];
+
+      function getRelativeISO(daysOffset, hours = 10, minutes = 0) {
+        const d = new Date();
+        d.setDate(d.getDate() + daysOffset);
+        d.setHours(hours, minutes, 0, 0);
+        return d.toISOString();
+      }
+
+      const DEFAULT_LEADS = [
+        {
+          id: 'lead_101',
+          studentId: 'BP-2026-101',
+          name: 'Arjun Nair',
+          phone: '+91 98470 45123',
+          email: 'arjun.nair@example.com',
+          status: 'Registration Support Request',
+          feePaid: false,
+          courseTags: ['NEET Rep'],
+          notes: 'Needs help uploading Class 12 mark sheet on portal.',
+          dateAdded: getRelativeISO(0, 9, 30),
+          reminder: {
+            datetime: getRelativeISO(0, 16, 30),
+            note: 'Call back to assist with registration form',
+            done: false
+          }
+        },
+        {
+          id: 'lead_102',
+          studentId: 'BP-2026-102',
+          name: 'Devika Suresh',
+          phone: '+91 94471 88210',
+          email: 'devika.s@example.com',
+          status: 'Details Shared',
+          feePaid: false,
+          courseTags: ['JEE Rep', 'BTS JEE'],
+          notes: 'Shared Pala campus hostel details & fee structure on WhatsApp.',
+          dateAdded: getRelativeISO(0, 11, 15),
+          reminder: {
+            datetime: getRelativeISO(1, 11, 0),
+            note: 'Follow up with parent on scholarship test',
+            done: false
+          }
+        },
+        {
+          id: 'lead_103',
+          studentId: 'BP-2026-103',
+          name: 'Muhammed Fasil',
+          phone: '+91 97450 33190',
+          email: 'fasil.m@example.com',
+          status: 'Fee Paid',
+          feePaid: true,
+          courseTags: ['Integrated', 'BTS NEET'],
+          notes: 'First installment received. Batch allocation completed.',
+          dateAdded: getRelativeISO(-2, 14, 20),
+          reminder: null
+        },
+        {
+          id: 'lead_104',
+          studentId: '',
+          name: 'Sneha Varghese',
+          phone: '+91 80891 22456',
+          email: 'sneha.v@example.com',
+          status: 'Initial Enquiry',
+          feePaid: false,
+          courseTags: ['BTC +1 & +2', 'Foundation'],
+          notes: 'Parent enquired about evening online batch timings.',
+          dateAdded: getRelativeISO(-1, 16, 0),
+          reminder: {
+            datetime: getRelativeISO(2, 10, 30),
+            note: 'Share demo class link and confirm batch',
+            done: false
+          }
+        },
+        {
+          id: 'lead_105',
+          studentId: 'BP-2026-105',
+          name: 'Karthik Raj',
+          phone: '+91 99612 77889',
+          email: 'karthik.raj@example.com',
+          status: 'Registration Completed',
+          feePaid: false,
+          courseTags: ['Crash Med & Eng', 'Crash IISER'],
+          notes: 'Registration done; fee payment promised by tomorrow.',
+          dateAdded: getRelativeISO(-4, 10, 45),
+          reminder: {
+            datetime: getRelativeISO(0, 18, 0),
+            note: 'Confirm fee receipt & send welcome kit',
+            done: false
+          }
+        }
+      ];
+
+      // ==========================================
+      // 2. State Management & Persistence
+      // ==========================================
+      let statusTags = loadFromStorage(STORAGE_KEYS.statusTags, DEFAULT_STATUS_TAGS);
+      let courseTags = loadFromStorage(STORAGE_KEYS.courseTags, DEFAULT_COURSE_TAGS);
+      let leads = loadFromStorage(STORAGE_KEYS.leads, DEFAULT_LEADS);
+
+      // UI State
+      let currentView = 'leads'; // 'leads' | 'calendar'
+      let activeStatusFilter = null;
+      let activeCourseFilter = null;
+      let searchQuery = '';
+      let dateFilter = 'all';
+      let sortOrder = 'newest';
+      let selectedLeadIds = new Set();
+      let modalSelectedCourses = [];
+      let tagManagerTab = 'status'; // 'status' | 'course'
+      let parsedUploadLeads = [];
+      let pendingDeleteCallback = null;
+
+      // Calendar State
+      const todayRef = new Date();
+      let calYear = todayRef.getFullYear();
+      let calMonth = todayRef.getMonth();
+      let selectedCalDateStr = toDateKey(todayRef);
+
+      function loadFromStorage(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) return JSON.parse(JSON.stringify(fallback));
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : JSON.parse(JSON.stringify(fallback));
+        } catch (err) {
+          return JSON.parse(JSON.stringify(fallback));
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.leads, JSON.stringify(leads));
+          localStorage.setItem(STORAGE_KEYS.statusTags, JSON.stringify(statusTags));
+          localStorage.setItem(STORAGE_KEYS.courseTags, JSON.stringify(courseTags));
+        } catch (err) {
+          // Ignore storage quota errors gracefully
+        }
+      }
+
+      // ==========================================
+      // 3. DOM Element Cache
+      // ==========================================
+      const el = {
+        // Header & Search
+        btnToggleSidebar: document.getElementById('btnToggleSidebar'),
+        btnCloseSidebar: document.getElementById('btnCloseSidebar'),
+        leftSidebar: document.getElementById('leftSidebar'),
+        sidebarBackdrop: document.getElementById('sidebarBackdrop'),
+        searchInput: document.getElementById('searchInput'),
+        btnClearSearch: document.getElementById('btnClearSearch'),
+        btnExportCsv: document.getElementById('btnExportCsv'),
+        exportBtnLabel: document.getElementById('exportBtnLabel'),
+        btnOpenUpload: document.getElementById('btnOpenUpload'),
+        btnOpenAddModal: document.getElementById('btnOpenAddModal'),
+
+        // Sidebar
+        navViewLeads: document.getElementById('navViewLeads'),
+        navViewCalendar: document.getElementById('navViewCalendar'),
+        sidebarTotalCount: document.getElementById('sidebarTotalCount'),
+        sidebarReminderCount: document.getElementById('sidebarReminderCount'),
+        btnOpenTagManager: document.getElementById('btnOpenTagManager'),
+        sidebarStatusList: document.getElementById('sidebarStatusList'),
+        sidebarCourseList: document.getElementById('sidebarCourseList'),
+
+        // Views
+        leadsViewContainer: document.getElementById('leadsViewContainer'),
+        calendarViewContainer: document.getElementById('calendarViewContainer'),
+
+        // Stats
+        statTotal: document.getElementById('statTotal'),
+        statToday: document.getElementById('statToday'),
+        statFeePaid: document.getElementById('statFeePaid'),
+        statCallbacks: document.getElementById('statCallbacks'),
+        cardCallbacksStat: document.getElementById('cardCallbacksStat'),
+
+        // Quick Add
+        quickAddForm: document.getElementById('quickAddForm'),
+        qaStudentId: document.getElementById('qaStudentId'),
+        qaName: document.getElementById('qaName'),
+        qaPhone: document.getElementById('qaPhone'),
+        qaStatus: document.getElementById('qaStatus'),
+        qaCourse: document.getElementById('qaCourse'),
+
+        // Filters & Bulk
+        activeFilterChips: document.getElementById('activeFilterChips'),
+        btnClearFilters: document.getElementById('btnClearFilters'),
+        dateFilter: document.getElementById('dateFilter'),
+        sortSelect: document.getElementById('sortSelect'),
+        bulkActionBar: document.getElementById('bulkActionBar'),
+        selectedCount: document.getElementById('selectedCount'),
+        bulkStatusSelect: document.getElementById('bulkStatusSelect'),
+        bulkCourseSelect: document.getElementById('bulkCourseSelect'),
+        btnApplyBulkUpdate: document.getElementById('btnApplyBulkUpdate'),
+        btnBulkExport: document.getElementById('btnBulkExport'),
+        btnBulkDelete: document.getElementById('btnBulkDelete'),
+
+        // Table & List
+        visibleCount: document.getElementById('visibleCount'),
+        selectAllCheckbox: document.getElementById('selectAllCheckbox'),
+        leadsTableBody: document.getElementById('leadsTableBody'),
+        leadsMobileList: document.getElementById('leadsMobileList'),
+        emptyState: document.getElementById('emptyState'),
+
+        // Calendar View
+        btnCalToday: document.getElementById('btnCalToday'),
+        btnCalPrev: document.getElementById('btnCalPrev'),
+        btnCalNext: document.getElementById('btnCalNext'),
+        calMonthLabel: document.getElementById('calMonthLabel'),
+        calendarGrid: document.getElementById('calendarGrid'),
+        selectedDateHeading: document.getElementById('selectedDateHeading'),
+        selectedDateCount: document.getElementById('selectedDateCount'),
+        selectedDateList: document.getElementById('selectedDateList'),
+        allPendingCallbacksList: document.getElementById('allPendingCallbacksList'),
+
+        // Lead Modal
+        leadModal: document.getElementById('leadModal'),
+        leadModalTitle: document.getElementById('leadModalTitle'),
+        leadForm: document.getElementById('leadForm'),
+        editLeadId: document.getElementById('editLeadId'),
+        leadStudentId: document.getElementById('leadStudentId'),
+        leadName: document.getElementById('leadName'),
+        leadPhone: document.getElementById('leadPhone'),
+        leadEmail: document.getElementById('leadEmail'),
+        leadStatus: document.getElementById('leadStatus'),
+        leadFeePaid: document.getElementById('leadFeePaid'),
+        leadDateAdded: document.getElementById('leadDateAdded'),
+        modalCourseTagsPicker: document.getElementById('modalCourseTagsPicker'),
+        leadReminderDate: document.getElementById('leadReminderDate'),
+        leadReminderNote: document.getElementById('leadReminderNote'),
+        btnClearModalReminder: document.getElementById('btnClearModalReminder'),
+        leadNotes: document.getElementById('leadNotes'),
+
+        // Tag Manager Modal
+        tagManagerModal: document.getElementById('tagManagerModal'),
+        tabManageStatus: document.getElementById('tabManageStatus'),
+        tabManageCourse: document.getElementById('tabManageCourse'),
+        addTagForm: document.getElementById('addTagForm'),
+        newTagNameInput: document.getElementById('newTagNameInput'),
+        tagManagerList: document.getElementById('tagManagerList'),
+
+        // Reminder Modal
+        reminderModal: document.getElementById('reminderModal'),
+        reminderModalLeadName: document.getElementById('reminderModalLeadName'),
+        reminderForm: document.getElementById('reminderForm'),
+        reminderLeadId: document.getElementById('reminderLeadId'),
+        quickReminderDate: document.getElementById('quickReminderDate'),
+        quickReminderNote: document.getElementById('quickReminderNote'),
+        btnRemoveReminder: document.getElementById('btnRemoveReminder'),
+
+        // Upload Modal
+        uploadModal: document.getElementById('uploadModal'),
+        csvDropZone: document.getElementById('csvDropZone'),
+        csvFileInput: document.getElementById('csvFileInput'),
+        btnDownloadSample: document.getElementById('btnDownloadSample'),
+        pasteCsvArea: document.getElementById('pasteCsvArea'),
+        uploadDefaultStatus: document.getElementById('uploadDefaultStatus'),
+        uploadBatchCourse: document.getElementById('uploadBatchCourse'),
+        uploadPreviewBox: document.getElementById('uploadPreviewBox'),
+        uploadPreviewText: document.getElementById('uploadPreviewText'),
+        btnConfirmImport: document.getElementById('btnConfirmImport'),
+
+        // Confirm Modal
+        confirmModal: document.getElementById('confirmModal'),
+        confirmMessage: document.getElementById('confirmMessage'),
+        btnConfirmDeleteAction: document.getElementById('btnConfirmDeleteAction'),
+
+        // Toasts
+        toastContainer: document.getElementById('toastContainer')
+      };
+
+      // ==========================================
+      // 4. Helper Utilities
+      // ==========================================
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function generateId() {
+        return 'lead_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+      }
+
+      function toDateKey(dateObj) {
+        const d = new Date(dateObj);
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function toDateTimeLocalValue(isoString) {
+        if (!isoString) return '';
+        const d = new Date(isoString);
+        if (isNaN(d.getTime())) return '';
+        const pad = n => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      }
+
+      function isToday(isoString) {
+        if (!isoString) return false;
+        return toDateKey(new Date(isoString)) === toDateKey(new Date());
+      }
+
+      function formatShortDate(isoString) {
+        if (!isoString) return '—';
+        const d = new Date(isoString);
+        if (isNaN(d.getTime())) return '—';
+        return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+      }
+
+      function formatTime(isoString) {
+        if (!isoString) return '';
+        const d = new Date(isoString);
+        if (isNaN(d.getTime())) return '';
+        return d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
+      }
+
+      function getFeePaidStatusLabel() {
+        const match = statusTags.find(t => t.toLowerCase() === 'fee paid');
+        return match || 'Fee Paid';
+      }
+
+      function isLeadFeePaid(lead) {
+        return Boolean(lead.feePaid) || (lead.status || '').toLowerCase() === 'fee paid';
+      }
+
+      function getStatusBadgeClass(status) {
+        const key = (status || '').toLowerCase();
+        return STATUS_STYLES[key] || 'bg-slate-100 text-slate-700 border-slate-200';
+      }
+
+      function getCourseBadgeClass(tag) {
+        let hash = 0;
+        const s = String(tag || '');
+        for (let i = 0; i < s.length; i++) {
+          hash = s.charCodeAt(i) + ((hash << 5) - hash);
+        }
+        return COURSE_PALETTE[Math.abs(hash) % COURSE_PALETTE.length];
+      }
+
+      function showToast(message, type = 'success') {
+        const colors = {
+          success: 'bg-slate-900 text-white border-slate-800',
+          info: 'bg-brand-600 text-white border-brand-700',
+          error: 'bg-rose-600 text-white border-rose-700'
+        };
+        const toast = document.createElement('div');
+        toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-lg text-xs sm:text-sm font-medium transition-all duration-300 translate-y-2 opacity-0 ${colors[type] || colors.success}`;
+        toast.innerHTML = `<span class="flex-1">${escapeHtml(message)}</span>`;
+        el.toastContainer.appendChild(toast);
+
+        requestAnimationFrame(() => {
+          toast.classList.remove('translate-y-2', 'opacity-0');
+        });
+
+        setTimeout(() => {
+          toast.classList.add('translate-y-2', 'opacity-0');
+          setTimeout(() => toast.remove(), 300);
+        }, 3000);
+      }
+
+      function openModal(modalEl) {
+        modalEl.classList.remove('hidden');
+        modalEl.classList.add('flex');
+      }
+
+      function closeModal(modalEl) {
+        modalEl.classList.add('hidden');
+        modalEl.classList.remove('flex');
+      }
+
+      function closeMobileSidebar() {
+        el.leftSidebar.classList.add('-translate-x-full');
+        el.sidebarBackdrop.classList.add('hidden');
+      }
+
+      function openMobileSidebar() {
+        el.leftSidebar.classList.remove('-translate-x-full');
+        el.sidebarBackdrop.classList.remove('hidden');
+      }
+
+      // ==========================================
+      // 5. Filtering & Sorting
+      // ==========================================
+      function getFilteredLeads() {
+        const q = searchQuery.trim().toLowerCase();
+        const now = new Date();
+
+        const filtered = leads.filter(lead => {
+          // Status Filter (Level 1)
+          if (activeStatusFilter && lead.status !== activeStatusFilter) {
+            return false;
+          }
+
+          // Course Tag Filter (Level 2)
+          if (activeCourseFilter && !(lead.courseTags || []).includes(activeCourseFilter)) {
+            return false;
+          }
+
+          // Date Added Filter
+          if (dateFilter !== 'all') {
+            const added = new Date(lead.dateAdded);
+            if (dateFilter === 'today' && !isToday(lead.dateAdded)) return false;
+            if (dateFilter === '7days') {
+              const cutoff = new Date(now);
+              cutoff.setDate(cutoff.getDate() - 7);
+              if (added < cutoff) return false;
+            }
+            if (dateFilter === '30days') {
+              const cutoff = new Date(now);
+              cutoff.setDate(cutoff.getDate() - 30);
+              if (added < cutoff) return false;
+            }
+          }
+
+          // Search Query (Name, Phone, or Student ID)
+          if (q) {
+            const hayName = (lead.name || '').toLowerCase();
+            const hayPhone = (lead.phone || '').toLowerCase().replace(/\s+/g, '');
+            const qClean = q.replace(/\s+/g, '');
+            const hayId = (lead.studentId || '').toLowerCase();
+            if (!hayName.includes(q) && !hayPhone.includes(qClean) && !hayId.includes(q)) {
+              return false;
+            }
+          }
+
+          return true;
+        });
+
+        // Sort
+        filtered.sort((a, b) => {
+          if (sortOrder === 'oldest') {
+            return new Date(a.dateAdded) - new Date(b.dateAdded);
+          }
+          if (sortOrder === 'name') {
+            return (a.name || '').localeCompare(b.name || '');
+          }
+          if (sortOrder === 'reminder') {
+            const aTime = a.reminder && !a.reminder.done && a.reminder.datetime ? new Date(a.reminder.datetime).getTime() : Infinity;
+            const bTime = b.reminder && !b.reminder.done && b.reminder.datetime ? new Date(b.reminder.datetime).getTime() : Infinity;
+            return aTime - bTime;
+          }
+          // Default: newest
+          return new Date(b.dateAdded) - new Date(a.dateAdded);
+        });
+
+        return filtered;
+      }
+
+      // ==========================================
+      // 6. Populate Dropdowns & Pickers
+      // ==========================================
+      function populateDropdowns() {
+        const statusOptions = statusTags.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+        const courseOptions = courseTags.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+
+        el.qaStatus.innerHTML = statusOptions;
+        el.qaCourse.innerHTML = `<option value="">Select Course (Opt.)</option>${courseOptions}`;
+        el.leadStatus.innerHTML = statusOptions;
+        el.bulkStatusSelect.innerHTML = `<option value="">Set Status...</option>${statusOptions}`;
+        el.bulkCourseSelect.innerHTML = `<option value="">Add Course Tag...</option>${courseOptions}`;
+        el.uploadDefaultStatus.innerHTML = statusOptions;
+        el.uploadBatchCourse.innerHTML = `<option value="">-- None --</option>${courseOptions}`;
+      }
+
+      function renderModalCoursePicker() {
+        el.modalCourseTagsPicker.innerHTML = courseTags.map(tag => {
+          const isSelected = modalSelectedCourses.includes(tag);
+          return `
+            <button
+              type="button"
+              data-modal-course="${escapeHtml(tag)}"
+              class="px-2.5 py-1 rounded-lg text-xs font-semibold border transition ${
+                isSelected
+                  ? 'bg-brand-600 text-white border-brand-600 shadow-sm'
+                  : 'bg-white text-slate-600 border-slate-200 hover:border-brand-300 hover:text-brand-700'
+              }"
+            >
+              ${isSelected ? '✓ ' : '+ '}${escapeHtml(tag)}
+            </button>
+          `;
+        }).join('');
+      }
+
+      // ==========================================
+      // 7. Render Sidebar, Stats & Active Filters
+      // ==========================================
+      function renderSidebar() {
+        const pendingCallbacksCount = leads.filter(l => l.reminder && !l.reminder.done && l.reminder.datetime).length;
+        el.sidebarTotalCount.textContent = leads.length;
+        el.sidebarReminderCount.textContent = pendingCallbacksCount;
+
+        // Highlight active view
+        if (currentView === 'leads' && !activeStatusFilter && !activeCourseFilter) {
+          el.navViewLeads.className = 'w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold transition bg-brand-50 text-brand-700';
+        } else {
+          el.navViewLeads.className = 'w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold transition text-slate-600 hover:bg-slate-50';
+        }
+
+        if (currentView === 'calendar') {
+          el.navViewCalendar.className = 'w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold transition bg-brand-50 text-brand-700';
+        } else {
+          el.navViewCalendar.className = 'w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold transition text-slate-600 hover:bg-slate-50';
+        }
+
+        // Level 1: Status List
+        el.sidebarStatusList.innerHTML = statusTags.map(status => {
+          const count = leads.filter(l => l.status === status).length;
+          const isActive = currentView === 'leads' && activeStatusFilter === status;
+          return `
+            <button
+              type="button"
+              data-filter-status="${escapeHtml(status)}"
+              class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition ${
+                isActive
+                  ? 'bg-brand-600 text-white shadow-sm'
+                  : 'text-slate-600 hover:bg-slate-50'
+              }"
+            >
+              <span class="truncate pr-2">${escapeHtml(status)}</span>
+              <span class="px-1.5 py-0.5 text-[11px] rounded-full font-bold ${
+                isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'
+              }">${count}</span>
+            </button>
+          `;
+        }).join('');
+
+        // Level 2: Course List
+        el.sidebarCourseList.innerHTML = courseTags.map(course => {
+          const count = leads.filter(l => (l.courseTags || []).includes(course)).length;
+          const isActive = currentView === 'leads' && activeCourseFilter === course;
+          return `
+            <button
+              type="button"
+              data-filter-course="${escapeHtml(course)}"
+              class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition ${
+                isActive
+                  ? 'bg-brand-600 text-white shadow-sm'
+                  : 'text-slate-600 hover:bg-slate-50'
+              }"
+            >
+              <span class="truncate pr-2">${escapeHtml(course)}</span>
+              <span class="px-1.5 py-0.5 text-[11px] rounded-full font-bold ${
+                isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'
+              }">${count}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function renderStats() {
+        const total = leads.length;
+        const addedToday = leads.filter(l => isToday(l.dateAdded)).length;
+        const feePaidCount = leads.filter(l => isLeadFeePaid(l)).length;
+        const dueCallbacks = leads.filter(l => l.reminder && !l.reminder.done && l.reminder.datetime).length;
+
+        el.statTotal.textContent = total;
+        el.statToday.textContent = addedToday;
+        el.statFeePaid.textContent = feePaidCount;
+        el.statCallbacks.textContent = dueCallbacks;
+      }
+
+      function renderActiveFilterChips() {
+        const chips = [];
+        if (activeStatusFilter) {
+          chips.push(`
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-brand-50 text-brand-700 border border-brand-200">
+              Status: ${escapeHtml(activeStatusFilter)}
+              <button type="button" data-clear-chip="status" class="ml-0.5 hover:text-brand-900">&times;</button>
+            </span>
+          `);
+        }
+        if (activeCourseFilter) {
+          chips.push(`
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-violet-50 text-violet-700 border border-violet-200">
+              Course: ${escapeHtml(activeCourseFilter)}
+              <button type="button" data-clear-chip="course" class="ml-0.5 hover:text-violet-900">&times;</button>
+            </span>
+          `);
+        }
+        if (dateFilter !== 'all') {
+          const labels = { today: 'Added Today', '7days': 'Last 7 Days', '30days': 'Last 30 Days' };
+          chips.push(`
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              Date: ${labels[dateFilter]}
+              <button type="button" data-clear-chip="date" class="ml-0.5 hover:text-emerald-900">&times;</button>
+            </span>
+          `);
+        }
+        if (searchQuery.trim()) {
+          chips.push(`
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+              Search: "${escapeHtml(searchQuery.trim())}"
+              <button type="button" data-clear-chip="search" class="ml-0.5 hover:text-amber-900">&times;</button>
+            </span>
+          `);
+        }
+
+        if (chips.length === 0) {
+          el.activeFilterChips.innerHTML = `<span class="text-xs font-medium text-slate-600 bg-slate-100 px-2.5 py-1 rounded-full">All Leads</span>`;
+          el.btnClearFilters.classList.add('hidden');
+        } else {
+          el.activeFilterChips.innerHTML = chips.join('');
+          el.btnClearFilters.classList.remove('hidden');
+        }
+      }
+
+      function renderBulkBar(filteredLeads) {
+        const count = selectedLeadIds.size;
+        if (count > 0) {
+          el.bulkActionBar.classList.remove('hidden');
+          el.bulkActionBar.classList.add('flex');
+          el.selectedCount.textContent = count;
+
+          // Highlight the top bar Export button to indicate selected-only download
+          el.exportBtnLabel.textContent = `Export Selected (${count})`;
+          el.btnExportCsv.className = 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-emerald-600 bg-emerald-600 text-white text-xs sm:text-sm font-semibold hover:bg-emerald-700 active:scale-[0.98] transition shadow-sm shrink-0';
+        } else {
+          el.bulkActionBar.classList.add('hidden');
+          el.bulkActionBar.classList.remove('flex');
+
+          el.exportBtnLabel.textContent = 'Export CSV';
+          el.btnExportCsv.className = 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-50 active:scale-[0.98] transition shadow-sm shrink-0';
+        }
+        el.selectAllCheckbox.checked = filteredLeads.length > 0 && filteredLeads.every(l => selectedLeadIds.has(l.id));
+      }
+
+      // ==========================================
+      // 8. Render Leads Table & Mobile Cards
+      // ==========================================
+      function renderReminderCellHtml(lead) {
+        if (lead.reminder && lead.reminder.datetime) {
+          const remDate = new Date(lead.reminder.datetime);
+          const isOverdue = !lead.reminder.done && remDate < new Date();
+          const badgeColor = lead.reminder.done
+            ? 'bg-slate-100 text-slate-500 border-slate-200 line-through'
+            : isOverdue
+              ? 'bg-rose-50 text-rose-700 border-rose-200'
+              : 'bg-amber-50 text-amber-800 border-amber-200';
+          return `
+            <button
+              type="button"
+              data-open-reminder="${lead.id}"
+              class="text-left inline-flex flex-col px-2.5 py-1.5 rounded-xl border text-[11px] transition hover:shadow-sm ${badgeColor}"
+              title="Click to edit callback reminder"
+            >
+              <span class="font-bold flex items-center gap-1">
+                ${isOverdue ? '⚠ ' : '🔔 '}${formatShortDate(lead.reminder.datetime)} &middot; ${formatTime(lead.reminder.datetime)}
+              </span>
+              ${lead.reminder.note ? `<span class="truncate max-w-[160px] opacity-80">${escapeHtml(lead.reminder.note)}</span>` : ''}
+            </button>
+          `;
+        }
+        return `
+          <button
+            type="button"
+            data-open-reminder="${lead.id}"
+            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-dashed border-slate-300 text-slate-500 hover:border-amber-400 hover:text-amber-700 hover:bg-amber-50/50 text-xs font-medium transition"
+          >
+            + Set Callback
+          </button>
+        `;
+      }
+
+      function renderLeads() {
+        const filtered = getFilteredLeads();
+        el.visibleCount.textContent = filtered.length;
+        renderBulkBar(filtered);
+
+        if (filtered.length === 0) {
+          el.leadsTableBody.innerHTML = '';
+          el.leadsMobileList.innerHTML = '';
+          el.emptyState.classList.remove('hidden');
+          return;
+        }
+
+        el.emptyState.classList.add('hidden');
+
+        // Desktop Rows
+        el.leadsTableBody.innerHTML = filtered.map(lead => {
+          const isChecked = selectedLeadIds.has(lead.id);
+          const paid = isLeadFeePaid(lead);
+          const todayBadge = isToday(lead.dateAdded)
+            ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[10px] font-bold">TODAY</span>`
+            : '';
+
+          const statusOptionsHtml = statusTags.map(s =>
+            `<option value="${escapeHtml(s)}" ${s === lead.status ? 'selected' : ''}>${escapeHtml(s)}</option>`
+          ).join('');
+
+          const courseTagsHtml = (lead.courseTags && lead.courseTags.length > 0)
+            ? lead.courseTags.map(tag => `
+                <span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-semibold border ${getCourseBadgeClass(tag)}">
+                  ${escapeHtml(tag)}
+                </span>
+              `).join('')
+            : `<span class="text-xs text-slate-400 italic">No course</span>`;
+
+          const studentIdHtml = lead.studentId
+            ? `<button type="button" data-inline-sid="${lead.id}" class="font-mono text-xs font-semibold px-2 py-1 rounded-lg bg-slate-100 text-slate-800 hover:bg-brand-50 hover:text-brand-700 transition" title="Click to edit Student ID">${escapeHtml(lead.studentId)}</button>`
+            : `<button type="button" data-inline-sid="${lead.id}" class="text-xs font-semibold px-2 py-1 rounded-lg border border-dashed border-slate-300 text-slate-400 hover:border-brand-400 hover:text-brand-600 transition">+ Add ID</button>`;
+
+          return `
+            <tr class="hover:bg-slate-50/80 transition ${isChecked ? 'bg-brand-50/40' : ''}">
+              <td class="py-3.5 pl-4 pr-2 align-top">
+                <input type="checkbox" data-select-lead="${lead.id}" ${isChecked ? 'checked' : ''} class="rounded border-slate-300 text-brand-600 focus:ring-brand-500 w-4 h-4 cursor-pointer mt-1" />
+              </td>
+              <td class="py-3.5 px-3 align-top whitespace-nowrap">
+                ${studentIdHtml}
+              </td>
+              <td class="py-3.5 px-3 align-top">
+                <div class="font-semibold text-slate-900">${escapeHtml(lead.name)}</div>
+                <div class="text-xs text-slate-600 font-medium mt-0.5">${escapeHtml(lead.phone)}</div>
+                ${lead.email ? `<div class="text-[11px] text-slate-400">${escapeHtml(lead.email)}</div>` : ''}
+                ${lead.notes ? `<div class="text-[11px] text-slate-500 mt-1 line-clamp-1 max-w-[220px]" title="${escapeHtml(lead.notes)}">${escapeHtml(lead.notes)}</div>` : ''}
+              </td>
+              <td class="py-3.5 px-3 align-top">
+                <select
+                  data-inline-status="${lead.id}"
+                  class="text-xs font-semibold px-2.5 py-1.5 rounded-lg border cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-500 max-w-[180px] ${getStatusBadgeClass(lead.status)}"
+                >
+                  ${statusOptionsHtml}
+                </select>
+              </td>
+              <td class="py-3.5 px-3 align-top text-center">
+                <button
+                  type="button"
+                  data-toggle-feepaid="${lead.id}"
+                  class="w-7 h-7 mx-auto rounded-lg border flex items-center justify-center transition ${
+                    paid
+                      ? 'bg-emerald-500 border-emerald-600 text-white shadow-sm hover:bg-emerald-600'
+                      : 'bg-white border-slate-300 text-transparent hover:border-emerald-400'
+                  }"
+                  title="${paid ? 'Fee Paid (Click to unmark)' : 'Click to mark Fee Paid'}"
+                  aria-label="Toggle Fee Paid"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                </button>
+              </td>
+              <td class="py-3.5 px-3 align-top">
+                <div class="flex flex-wrap gap-1 max-w-[200px]">
+                  ${courseTagsHtml}
+                </div>
+              </td>
+              <td class="py-3.5 px-3 align-top whitespace-nowrap">
+                ${renderReminderCellHtml(lead)}
+              </td>
+              <td class="py-3.5 px-3 align-top whitespace-nowrap">
+                <div class="text-xs font-semibold text-slate-700">${formatShortDate(lead.dateAdded)}${todayBadge}</div>
+                <div class="text-[11px] text-slate-400">${formatTime(lead.dateAdded)}</div>
+              </td>
+              <td class="py-3.5 px-3 pr-5 align-top text-right whitespace-nowrap">
+                <div class="inline-flex items-center gap-1">
+                  <button
+                    type="button"
+                    data-open-reminder="${lead.id}"
+                    class="p-1.5 rounded-lg text-slate-500 hover:text-amber-600 hover:bg-amber-50 transition"
+                    title="Set Callback Reminder"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    data-edit-lead="${lead.id}"
+                    class="p-1.5 rounded-lg text-slate-500 hover:text-brand-600 hover:bg-brand-50 transition"
+                    title="Edit Lead"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    data-delete-lead="${lead.id}"
+                    class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition"
+                    title="Delete Lead"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        // Mobile Cards
+        el.leadsMobileList.innerHTML = filtered.map(lead => {
+          const isChecked = selectedLeadIds.has(lead.id);
+          const paid = isLeadFeePaid(lead);
+          const statusOptionsHtml = statusTags.map(s =>
+            `<option value="${escapeHtml(s)}" ${s === lead.status ? 'selected' : ''}>${escapeHtml(s)}</option>`
+          ).join('');
+
+          const courseTagsHtml = (lead.courseTags || []).map(tag => `
+            <span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-semibold border ${getCourseBadgeClass(tag)}">${escapeHtml(tag)}</span>
+          `).join('');
+
+          return `
+            <div class="p-4 space-y-3 ${isChecked ? 'bg-brand-50/40' : 'bg-white'}">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-start gap-2.5">
+                  <input type="checkbox" data-select-lead="${lead.id}" ${isChecked ? 'checked' : ''} class="mt-1 rounded border-slate-300 text-brand-600 focus:ring-brand-500 w-4 h-4" />
+                  <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <span class="font-bold text-slate-900 text-sm">${escapeHtml(lead.name)}</span>
+                      <button type="button" data-inline-sid="${lead.id}" class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">
+                        ${lead.studentId ? escapeHtml(lead.studentId) : '+ Add ID'}
+                      </button>
+                    </div>
+                    <p class="text-xs text-slate-600 font-medium mt-0.5">${escapeHtml(lead.phone)}</p>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Added ${formatShortDate(lead.dateAdded)} &middot; ${formatTime(lead.dateAdded)}</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1">
+                  <button type="button" data-edit-lead="${lead.id}" class="p-2 rounded-lg text-slate-500 hover:bg-slate-100">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                    </svg>
+                  </button>
+                  <button type="button" data-delete-lead="${lead.id}" class="p-2 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <select data-inline-status="${lead.id}" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg border ${getStatusBadgeClass(lead.status)}">
+                  ${statusOptionsHtml}
+                </select>
+                <button
+                  type="button"
+                  data-toggle-feepaid="${lead.id}"
+                  class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition ${
+                    paid
+                      ? 'bg-emerald-500 border-emerald-600 text-white'
+                      : 'bg-white border-slate-200 text-slate-600'
+                  }"
+                >
+                  ${paid ? '✓ Fee Paid' : 'Mark Fee Paid'}
+                </button>
+              </div>
+
+              ${courseTagsHtml ? `<div class="flex flex-wrap gap-1">${courseTagsHtml}</div>` : ''}
+              <div>${renderReminderCellHtml(lead)}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // ==========================================
+      // 9. Calendar View Rendering
+      // ==========================================
+      function renderCalendar() {
+        const monthNames = [
+          'January', 'February', 'March', 'April', 'May', 'June',
+          'July', 'August', 'September', 'October', 'November', 'December'
+        ];
+        el.calMonthLabel.textContent = `${monthNames[calMonth]} ${calYear}`;
+
+        // Group reminders by YYYY-MM-DD
+        const remindersByDate = {};
+        leads.forEach(lead => {
+          if (lead.reminder && lead.reminder.datetime) {
+            const key = toDateKey(lead.reminder.datetime);
+            if (!remindersByDate[key]) remindersByDate[key] = [];
+            remindersByDate[key].push(lead);
+          }
+        });
+
+        const firstDayOfMonth = new Date(calYear, calMonth, 1).getDay();
+        const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+        const todayKey = toDateKey(new Date());
+
+        let cellsHtml = '';
+        for (let i = 0; i < firstDayOfMonth; i++) {
+          cellsHtml += `<div class="min-h-[82px] sm:min-h-[98px] bg-slate-50/60 p-1.5"></div>`;
+        }
+
+        for (let day = 1; day <= daysInMonth; day++) {
+          const dateObj = new Date(calYear, calMonth, day);
+          const dateKey = toDateKey(dateObj);
+          const dayLeads = remindersByDate[dateKey] || [];
+          const isTodayCell = dateKey === todayKey;
+          const isSelectedCell = dateKey === selectedCalDateStr;
+
+          const itemsPreview = dayLeads.slice(0, 2).map(l => `
+            <div class="truncate text-[10px] font-semibold px-1.5 py-0.5 rounded ${
+              l.reminder.done ? 'bg-slate-100 text-slate-400 line-through' : 'bg-amber-100 text-amber-900'
+            }">
+              ${formatTime(l.reminder.datetime)} ${escapeHtml(l.name.split(' ')[0])}
+            </div>
+          `).join('');
+
+          const moreLabel = dayLeads.length > 2
+            ? `<div class="text-[10px] font-bold text-brand-600 pl-1">+${dayLeads.length - 2} more</div>`
+            : '';
+
+          cellsHtml += `
+            <button
+              type="button"
+              data-cal-date="${dateKey}"
+              class="min-h-[82px] sm:min-h-[98px] p-1.5 text-left align-top flex flex-col gap-1 transition hover:bg-brand-50/40 ${
+                isSelectedCell ? 'bg-brand-50/80 ring-2 ring-inset ring-brand-500' : 'bg-white'
+              }"
+            >
+              <div class="flex items-center justify-between w-full">
+                <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
+                  isTodayCell ? 'bg-brand-600 text-white' : 'text-slate-700'
+                }">${day}</span>
+                ${dayLeads.length > 0 ? `<span class="text-[10px] font-bold text-amber-700 bg-amber-50 px-1.5 rounded-full">${dayLeads.length}</span>` : ''}
+              </div>
+              <div class="space-y-0.5 w-full overflow-hidden">
+                ${itemsPreview}
+                ${moreLabel}
+              </div>
+            </button>
+          `;
+        }
+
+        el.calendarGrid.innerHTML = cellsHtml;
+
+        // Render Selected Day Panel
+        const selLeads = (remindersByDate[selectedCalDateStr] || []).sort(
+          (a, b) => new Date(a.reminder.datetime) - new Date(b.reminder.datetime)
+        );
+        const selDateObj = new Date(selectedCalDateStr + 'T00:00:00');
+        el.selectedDateHeading.textContent = selDateObj.toLocaleDateString('en-IN', {
+          weekday: 'short', day: '2-digit', month: 'short', year: 'numeric'
+        });
+        el.selectedDateCount.textContent = selLeads.length;
+
+        if (selLeads.length === 0) {
+          el.selectedDateList.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">No callbacks scheduled for this date.</p>`;
+        } else {
+          el.selectedDateList.innerHTML = selLeads.map(lead => `
+            <div class="p-3 rounded-xl border ${lead.reminder.done ? 'bg-slate-50 border-slate-200 opacity-70' : 'bg-amber-50/50 border-amber-200'} space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <p class="text-xs font-bold text-slate-900 ${lead.reminder.done ? 'line-through' : ''}">${escapeHtml(lead.name)}</p>
+                  <p class="text-[11px] text-slate-600 font-medium">${escapeHtml(lead.phone)} ${lead.studentId ? `&bull; ${escapeHtml(lead.studentId)}` : ''}</p>
+                </div>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-white border border-amber-200 text-amber-800 shrink-0">
+                  ${formatTime(lead.reminder.datetime)}
+                </span>
+              </div>
+              ${lead.reminder.note ? `<p class="text-xs text-slate-700">${escapeHtml(lead.reminder.note)}</p>` : ''}
+              <div class="flex items-center justify-between pt-1">
+                <button
+                  type="button"
+                  data-toggle-reminder-done="${lead.id}"
+                  class="text-[11px] font-bold ${lead.reminder.done ? 'text-slate-500' : 'text-emerald-700'} hover:underline"
+                >
+                  ${lead.reminder.done ? '↺ Mark Pending' : '✓ Mark Done'}
+                </button>
+                <button type="button" data-open-reminder="${lead.id}" class="text-[11px] font-semibold text-brand-600 hover:underline">
+                  Reschedule
+                </button>
+              </div>
+            </div>
+          `).join('');
+        }
+
+        // Render All Pending Callbacks
+        const pendingAll = leads
+          .filter(l => l.reminder && !l.reminder.done && l.reminder.datetime)
+          .sort((a, b) => new Date(a.reminder.datetime) - new Date(b.reminder.datetime));
+
+        if (pendingAll.length === 0) {
+          el.allPendingCallbacksList.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">All caught up! No pending callbacks.</p>`;
+        } else {
+          el.allPendingCallbacksList.innerHTML = pendingAll.map(lead => `
+            <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-100 hover:border-amber-200 transition">
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-slate-800 truncate">${escapeHtml(lead.name)}</p>
+                <p class="text-[11px] text-amber-700 font-medium">${formatShortDate(lead.reminder.datetime)} &middot; ${formatTime(lead.reminder.datetime)}</p>
+              </div>
+              <button type="button" data-open-reminder="${lead.id}" class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-slate-700 hover:bg-brand-50 hover:text-brand-700 shrink-0">
+                Open
+              </button>
+            </div>
+          `).join('');
+        }
+      }
+
+      // ==========================================
+      // 10. Tag Manager Modal Rendering
+      // ==========================================
+      function renderTagManagerList() {
+        const list = tagManagerTab === 'status' ? statusTags : courseTags;
+
+        if (tagManagerTab === 'status') {
+          el.tabManageStatus.className = 'py-3 px-4 text-xs sm:text-sm font-bold border-b-2 border-brand-600 text-brand-700 transition';
+          el.tabManageCourse.className = 'py-3 px-4 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-700 transition';
+          el.newTagNameInput.placeholder = 'Enter new Lead Status tag...';
+        } else {
+          el.tabManageCourse.className = 'py-3 px-4 text-xs sm:text-sm font-bold border-b-2 border-brand-600 text-brand-700 transition';
+          el.tabManageStatus.className = 'py-3 px-4 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-700 transition';
+          el.newTagNameInput.placeholder = 'Enter new Course tag...';
+        }
+
+        el.tagManagerList.innerHTML = list.map((tag, idx) => `
+          <div class="flex items-center gap-2 p-2 rounded-xl border border-slate-200 bg-slate-50/50">
+            <span class="text-xs font-bold text-slate-400 w-5 text-center">${idx + 1}</span>
+            <input
+              type="text"
+              value="${escapeHtml(tag)}"
+              data-tag-edit-input="${idx}"
+              class="flex-1 px-2.5 py-1.5 text-sm font-medium bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500"
+            />
+            <button
+              type="button"
+              data-save-tag-idx="${idx}"
+              class="px-2.5 py-1.5 rounded-lg bg-brand-50 text-brand-700 hover:bg-brand-100 text-xs font-semibold transition"
+            >
+              Save
+            </button>
+            <button
+              type="button"
+              data-remove-tag-idx="${idx}"
+              class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
+              title="Remove tag"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+              </svg>
+            </button>
+          </div>
+        `).join('');
+      }
+
+      // ==========================================
+      // 11. Master Render Function
+      // ==========================================
+      function renderAll() {
+        populateDropdowns();
+        renderSidebar();
+        renderStats();
+        renderActiveFilterChips();
+
+        if (currentView === 'leads') {
+          el.leadsViewContainer.classList.remove('hidden');
+          el.calendarViewContainer.classList.add('hidden');
+          renderLeads();
+        } else {
+          el.leadsViewContainer.classList.add('hidden');
+          el.calendarViewContainer.classList.remove('hidden');
+          renderCalendar();
+        }
+      }
+
+      // ==========================================
+      // 12. Lead Actions (Add, Edit, Fee Paid Sync, Delete, Inline Student ID)
+      // ==========================================
+      function openAddLeadModal() {
+        el.leadModalTitle.textContent = 'Add New Lead';
+        el.editLeadId.value = '';
+        el.leadStudentId.value = '';
+        el.leadName.value = '';
+        el.leadPhone.value = '';
+        el.leadEmail.value = '';
+        el.leadStatus.value = statusTags[0] || 'Initial Enquiry';
+        el.leadFeePaid.checked = el.leadStatus.value.toLowerCase() === 'fee paid';
+        el.leadDateAdded.value = toDateTimeLocalValue(new Date().toISOString());
+        el.leadReminderDate.value = '';
+        el.leadReminderNote.value = '';
+        el.leadNotes.value = '';
+        modalSelectedCourses = [];
+        renderModalCoursePicker();
+        openModal(el.leadModal);
+      }
+
+      function openEditLeadModal(leadId) {
+        const lead = leads.find(l => l.id === leadId);
+        if (!lead) return;
+        el.leadModalTitle.textContent = 'Edit Lead';
+        el.editLeadId.value = lead.id;
+        el.leadStudentId.value = lead.studentId || '';
+        el.leadName.value = lead.name || '';
+        el.leadPhone.value = lead.phone || '';
+        el.leadEmail.value = lead.email || '';
+        el.leadStatus.value = statusTags.includes(lead.status) ? lead.status : (statusTags[0] || 'Initial Enquiry');
+        el.leadFeePaid.checked = isLeadFeePaid(lead);
+        el.leadDateAdded.value = toDateTimeLocalValue(lead.dateAdded);
+        el.leadReminderDate.value = lead.reminder && lead.reminder.datetime ? toDateTimeLocalValue(lead.reminder.datetime) : '';
+        el.leadReminderNote.value = lead.reminder && lead.reminder.note ? lead.reminder.note : '';
+        el.leadNotes.value = lead.notes || '';
+        modalSelectedCourses = [...(lead.courseTags || [])];
+        renderModalCoursePicker();
+        openModal(el.leadModal);
+      }
+
+      function openReminderModal(leadId) {
+        const lead = leads.find(l => l.id === leadId);
+        if (!lead) return;
+        el.reminderLeadId.value = lead.id;
+        el.reminderModalLeadName.textContent = `${lead.name} (${lead.phone})`;
+        el.quickReminderDate.value = lead.reminder && lead.reminder.datetime
+          ? toDateTimeLocalValue(lead.reminder.datetime)
+          : toDateTimeLocalValue(getRelativeISO(0, new Date().getHours() + 2, 0));
+        el.quickReminderNote.value = lead.reminder && lead.reminder.note ? lead.reminder.note : '';
+        openModal(el.reminderModal);
+      }
+
+      function openTagManager(tab = 'status') {
+        tagManagerTab = tab;
+        renderTagManagerList();
+        openModal(el.tagManagerModal);
+      }
+
+      function requestDeleteConfirm(message, onConfirm) {
+        el.confirmMessage.textContent = message;
+        pendingDeleteCallback = onConfirm;
+        openModal(el.confirmModal);
+      }
+
+      function toggleLeadFeePaid(leadId) {
+        const lead = leads.find(l => l.id === leadId);
+        if (!lead) return;
+        const currentlyPaid = isLeadFeePaid(lead);
+        const feePaidLabel = getFeePaidStatusLabel();
+
+        if (!currentlyPaid) {
+          lead.previousStatus = lead.status !== feePaidLabel ? lead.status : (statusTags[0] || 'Initial Enquiry');
+          lead.feePaid = true;
+          lead.status = feePaidLabel;
+          showToast(`${lead.name} marked as Fee Paid.`);
+        } else {
+          lead.feePaid = false;
+          const fallback = lead.previousStatus && statusTags.includes(lead.previousStatus) && lead.previousStatus.toLowerCase() !== 'fee paid'
+            ? lead.previousStatus
+            : (statusTags.find(s => s.toLowerCase() !== 'fee paid') || statusTags[0] || 'Initial Enquiry');
+          lead.status = fallback;
+          showToast(`${lead.name} unmarked from Fee Paid.`, 'info');
+        }
+        saveState();
+        renderAll();
+      }
+
+      function updateLeadStatus(leadId, newStatus) {
+        const lead = leads.find(l => l.id === leadId);
+        if (!lead) return;
+        if (lead.status.toLowerCase() !== 'fee paid') {
+          lead.previousStatus = lead.status;
+        }
+        lead.status = newStatus;
+        lead.feePaid = newStatus.toLowerCase() === 'fee paid';
+        saveState();
+        renderAll();
+        showToast(`Status updated to "${newStatus}".`);
+      }
+
+      function startInlineStudentIdEdit(btnEl, leadId) {
+        const lead = leads.find(l => l.id === leadId);
+        if (!lead) return;
+
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.value = lead.studentId || '';
+        input.placeholder = 'BP-2026-...';
+        input.className = 'w-28 px-2 py-1 text-xs font-mono rounded-lg border border-brand-500 bg-white focus:outline-none focus:ring-2 focus:ring-brand-500';
+
+        let finished = false;
+        const commit = () => {
+          if (finished) return;
+          finished = true;
+          const val = input.value.trim();
+          if (val !== (lead.studentId || '')) {
+            lead.studentId = val;
+            saveState();
+            showToast(val ? `Student ID set to ${val}.` : 'Student ID cleared.');
+          }
+          renderAll();
+        };
+
+        input.addEventListener('blur', commit);
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            commit();
+          } else if (e.key === 'Escape') {
+            finished = true;
+            renderAll();
+          }
+        });
+
+        btnEl.replaceWith(input);
+        input.focus();
+        input.select();
+      }
+
+      // ==========================================
+      // 13. CSV Upload & Export
+      // ==========================================
+      function parseCsvLine(line, delimiter = ',') {
+        const result = [];
+        let current = '';
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') {
+            if (inQuotes && line[i + 1] === '"') {
+              current += '"';
+              i++;
+            } else {
+              inQuotes = !inQuotes;
+            }
+          } else if (ch === delimiter && !inQuotes) {
+            result.push(current.trim());
+            current = '';
+          } else {
+            current += ch;
+          }
+        }
+        result.push(current.trim());
+        return result;
+      }
+
+      function parseUploadedText(rawText) {
+        const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        if (lines.length === 0) {
+          parsedUploadLeads = [];
+          el.uploadPreviewBox.classList.add('hidden');
+          return;
+        }
+
+        const delimiter = lines[0].includes('\t') ? '\t' : ',';
+        const firstRow = parseCsvLine(lines[0], delimiter).map(h => h.toLowerCase());
+        const hasHeader = firstRow.some(h => h.includes('name') || h.includes('phone') || h.includes('student'));
+
+        const startIdx = hasHeader ? 1 : 0;
+        const colIdx = {
+          studentId: hasHeader ? firstRow.findIndex(h => h.includes('id')) : 0,
+          name: hasHeader ? firstRow.findIndex(h => h.includes('name')) : 1,
+          phone: hasHeader ? firstRow.findIndex(h => h.includes('phone') || h.includes('mobile')) : 2,
+          email: hasHeader ? firstRow.findIndex(h => h.includes('email')) : 3,
+          status: hasHeader ? firstRow.findIndex(h => h.includes('status')) : 4,
+          courses: hasHeader ? firstRow.findIndex(h => h.includes('course') || h.includes('tag')) : 5,
+          notes: hasHeader ? firstRow.findIndex(h => h.includes('note') || h.includes('remark')) : 6
+        };
+
+        const defaultStatus = el.uploadDefaultStatus.value || statusTags[0] || 'Initial Enquiry';
+        const batchCourse = el.uploadBatchCourse.value;
+
+        const results = [];
+        for (let i = startIdx; i < lines.length; i++) {
+          const cols = parseCsvLine(lines[i], delimiter);
+          const name = colIdx.name >= 0 ? (cols[colIdx.name] || '') : '';
+          const phone = colIdx.phone >= 0 ? (cols[colIdx.phone] || '') : '';
+          if (!name && !phone) continue;
+
+          const studentId = colIdx.studentId >= 0 ? (cols[colIdx.studentId] || '') : '';
+          const email = colIdx.email >= 0 ? (cols[colIdx.email] || '') : '';
+          const rawStatus = colIdx.status >= 0 ? (cols[colIdx.status] || '') : '';
+          const status = rawStatus || defaultStatus;
+          const rawCourses = colIdx.courses >= 0 ? (cols[colIdx.courses] || '') : '';
+          const notes = colIdx.notes >= 0 ? (cols[colIdx.notes] || '') : '';
+
+          const courses = rawCourses
+            ? rawCourses.split(/[;|]/).map(c => c.trim()).filter(Boolean)
+            : [];
+          if (batchCourse && !courses.includes(batchCourse)) {
+            courses.push(batchCourse);
+          }
+
+          results.push({
+            id: generateId(),
+            studentId,
+            name: name || 'Unnamed Lead',
+            phone: phone || '—',
+            email,
+            status,
+            feePaid: status.toLowerCase() === 'fee paid',
+            courseTags: courses,
+            notes,
+            dateAdded: new Date().toISOString(),
+            reminder: null
+          });
+        }
+
+        parsedUploadLeads = results;
+        if (results.length > 0) {
+          el.uploadPreviewBox.classList.remove('hidden');
+          el.uploadPreviewText.textContent = `Ready to import ${results.length} lead(s).`;
+        } else {
+          el.uploadPreviewBox.classList.add('hidden');
+        }
+      }
+
+      function exportLeadsToCsv(forceSelectedOnly = false) {
+        const isExportingSelected = forceSelectedOnly || selectedLeadIds.size > 0;
+        const rowsToExport = isExportingSelected
+          ? leads.filter(l => selectedLeadIds.has(l.id))
+          : getFilteredLeads();
+
+        if (rowsToExport.length === 0) {
+          showToast(isExportingSelected ? 'No selected leads to export.' : 'No leads to export.', 'info');
+          return;
+        }
+        const headers = ['Student ID', 'Name', 'Phone', 'Email', 'Lead Status', 'Fee Paid', 'Course Tags', 'Callback Reminder', 'Date Added', 'Notes'];
+        const esc = (v) => `"${String(v || '').replace(/"/g, '""')}"`;
+        const rows = rowsToExport.map(l => [
+          esc(l.studentId),
+          esc(l.name),
+          esc(l.phone),
+          esc(l.email),
+          esc(l.status),
+          esc(isLeadFeePaid(l) ? 'Yes' : 'No'),
+          esc((l.courseTags || []).join('; ')),
+          esc(l.reminder && l.reminder.datetime ? `${new Date(l.reminder.datetime).toLocaleString()} (${l.reminder.note || ''})` : ''),
+          esc(new Date(l.dateAdded).toLocaleString()),
+          esc(l.notes)
+        ].join(','));
+
+        const csvContent = [headers.join(','), ...rows].join('\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = isExportingSelected
+          ? `brilliant_pala_selected_leads_${toDateKey(new Date())}.csv`
+          : `brilliant_pala_leads_${toDateKey(new Date())}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast(
+          isExportingSelected
+            ? `Exported ${rowsToExport.length} selected lead(s) to CSV.`
+            : `Exported ${rowsToExport.length} lead(s) to CSV.`
+        );
+      }
+
+      // ==========================================
+      // 14. Event Listeners
+      // ==========================================
+      // Sidebar Mobile Toggles
+      el.btnToggleSidebar.addEventListener('click', openMobileSidebar);
+      el.btnCloseSidebar.addEventListener('click', closeMobileSidebar);
+      el.sidebarBackdrop.addEventListener('click', closeMobileSidebar);
+
+      // Workspace Navigation
+      el.navViewLeads.addEventListener('click', () => {
+        currentView = 'leads';
+        activeStatusFilter = null;
+        activeCourseFilter = null;
+        closeMobileSidebar();
+        renderAll();
+      });
+
+      el.navViewCalendar.addEventListener('click', () => {
+        currentView = 'calendar';
+        closeMobileSidebar();
+        renderAll();
+      });
+
+      el.cardCallbacksStat.addEventListener('click', () => {
+        currentView = 'calendar';
+        renderAll();
+      });
+
+      // Sidebar Tag Filters & Edit Tags
+      el.btnOpenTagManager.addEventListener('click', () => openTagManager('status'));
+
+      document.querySelectorAll('[data-open-tag-tab]').forEach(btn => {
+        btn.addEventListener('click', () => openTagManager(btn.dataset.openTagTab));
+      });
+
+      el.sidebarStatusList.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-filter-status]');
+        if (!btn) return;
+        const val = btn.dataset.filterStatus;
+        currentView = 'leads';
+        activeStatusFilter = activeStatusFilter === val ? null : val;
+        closeMobileSidebar();
+        renderAll();
+      });
+
+      el.sidebarCourseList.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-filter-course]');
+        if (!btn) return;
+        const val = btn.dataset.filterCourse;
+        currentView = 'leads';
+        activeCourseFilter = activeCourseFilter === val ? null : val;
+        closeMobileSidebar();
+        renderAll();
+      });
+
+      // Header & Leads Card Buttons
+      el.btnOpenAddModal.addEventListener('click', openAddLeadModal);
+      el.btnExportCsv.addEventListener('click', () => exportLeadsToCsv(false));
+      el.btnBulkExport.addEventListener('click', () => exportLeadsToCsv(true));
+      el.btnOpenUpload.addEventListener('click', () => {
+        el.pasteCsvArea.value = '';
+        parsedUploadLeads = [];
+        el.uploadPreviewBox.classList.add('hidden');
+        openModal(el.uploadModal);
+      });
+
+      // Search Input
+      el.searchInput.addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        el.btnClearSearch.classList.toggle('hidden', !searchQuery);
+        renderAll();
+      });
+
+      el.btnClearSearch.addEventListener('click', () => {
+        searchQuery = '';
+        el.searchInput.value = '';
+        el.btnClearSearch.classList.add('hidden');
+        renderAll();
+      });
+
+      // Active Filter Chips & Reset
+      el.activeFilterChips.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-clear-chip]');
+        if (!btn) return;
+        const type = btn.dataset.clearChip;
+        if (type === 'status') activeStatusFilter = null;
+        if (type === 'course') activeCourseFilter = null;
+        if (type === 'date') {
+          dateFilter = 'all';
+          el.dateFilter.value = 'all';
+        }
+        if (type === 'search') {
+          searchQuery = '';
+          el.searchInput.value = '';
+          el.btnClearSearch.classList.add('hidden');
+        }
+        renderAll();
+      });
+
+      el.btnClearFilters.addEventListener('click', () => {
+        activeStatusFilter = null;
+        activeCourseFilter = null;
+        dateFilter = 'all';
+        el.dateFilter.value = 'all';
+        searchQuery = '';
+        el.searchInput.value = '';
+        el.btnClearSearch.classList.add('hidden');
+        renderAll();
+      });
+
+      el.dateFilter.addEventListener('change', (e) => {
+        dateFilter = e.target.value;
+        renderAll();
+      });
+
+      el.sortSelect.addEventListener('change', (e) => {
+        sortOrder = e.target.value;
+        renderAll();
+      });
+
+      // Quick Add Form
+      el.quickAddForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = el.qaName.value.trim();
+        const phone = el.qaPhone.value.trim();
+        if (!name || !phone) return;
+
+        const status = el.qaStatus.value || statusTags[0] || 'Initial Enquiry';
+        const course = el.qaCourse.value;
+
+        leads.unshift({
+          id: generateId(),
+          studentId: el.qaStudentId.value.trim(),
+          name,
+          phone,
+          email: '',
+          status,
+          feePaid: status.toLowerCase() === 'fee paid',
+          courseTags: course ? [course] : [],
+          notes: '',
+          dateAdded: new Date().toISOString(),
+          reminder: null
+        });
+
+        saveState();
+        el.quickAddForm.reset();
+        renderAll();
+        showToast(`Added "${name}" to Brilliant Pala CRM.`);
+      });
+
+      // Select All Checkbox
+      el.selectAllCheckbox.addEventListener('change', (e) => {
+        const filtered = getFilteredLeads();
+        if (e.target.checked) {
+          filtered.forEach(l => selectedLeadIds.add(l.id));
+        } else {
+          filtered.forEach(l => selectedLeadIds.delete(l.id));
+        }
+        renderLeads();
+      });
+
+      // Bulk Actions
+      el.btnApplyBulkUpdate.addEventListener('click', () => {
+        const newStatus = el.bulkStatusSelect.value;
+        const addCourse = el.bulkCourseSelect.value;
+        if (!newStatus && !addCourse) {
+          showToast('Choose a status or course tag to apply.', 'info');
+          return;
+        }
+        leads.forEach(l => {
+          if (selectedLeadIds.has(l.id)) {
+            if (newStatus) {
+              l.status = newStatus;
+              l.feePaid = newStatus.toLowerCase() === 'fee paid';
+            }
+            if (addCourse) {
+              if (!l.courseTags) l.courseTags = [];
+              if (!l.courseTags.includes(addCourse)) l.courseTags.push(addCourse);
+            }
+          }
+        });
+        saveState();
+        el.bulkStatusSelect.value = '';
+        el.bulkCourseSelect.value = '';
+        renderAll();
+        showToast(`Updated ${selectedLeadIds.size} selected lead(s).`);
+      });
+
+      el.btnBulkDelete.addEventListener('click', () => {
+        const count = selectedLeadIds.size;
+        if (count === 0) return;
+        requestDeleteConfirm(`Delete ${count} selected lead(s)? This cannot be undone.`, () => {
+          leads = leads.filter(l => !selectedLeadIds.has(l.id));
+          selectedLeadIds.clear();
+          saveState();
+          renderAll();
+          showToast(`Deleted ${count} lead(s).`, 'error');
+        });
+      });
+
+      // Table & Mobile List Delegated Events
+      function handleLeadListClick(e) {
+        const checkbox = e.target.closest('[data-select-lead]');
+        if (checkbox) {
+          const id = checkbox.dataset.selectLead;
+          if (checkbox.checked) selectedLeadIds.add(id);
+          else selectedLeadIds.delete(id);
+          renderLeads();
+          return;
+        }
+
+        const feeBtn = e.target.closest('[data-toggle-feepaid]');
+        if (feeBtn) {
+          toggleLeadFeePaid(feeBtn.dataset.toggleFeepaid);
+          return;
+        }
+
+        const sidBtn = e.target.closest('[data-inline-sid]');
+        if (sidBtn) {
+          startInlineStudentIdEdit(sidBtn, sidBtn.dataset.inlineSid);
+          return;
+        }
+
+        const remBtn = e.target.closest('[data-open-reminder]');
+        if (remBtn) {
+          openReminderModal(remBtn.dataset.openReminder);
+          return;
+        }
+
+        const editBtn = e.target.closest('[data-edit-lead]');
+        if (editBtn) {
+          openEditLeadModal(editBtn.dataset.editLead);
+          return;
+        }
+
+        const delBtn = e.target.closest('[data-delete-lead]');
+        if (delBtn) {
+          const id = delBtn.dataset.deleteLead;
+          const target = leads.find(l => l.id === id);
+          requestDeleteConfirm(`Delete lead "${target ? target.name : 'this lead'}"?`, () => {
+            leads = leads.filter(l => l.id !== id);
+            selectedLeadIds.delete(id);
+            saveState();
+            renderAll();
+            showToast('Lead deleted.', 'error');
+          });
+        }
+      }
+
+      function handleLeadListChange(e) {
+        const statusSel = e.target.closest('[data-inline-status]');
+        if (statusSel) {
+          updateLeadStatus(statusSel.dataset.inlineStatus, statusSel.value);
+        }
+      }
+
+      el.leadsTableBody.addEventListener('click', handleLeadListClick);
+      el.leadsTableBody.addEventListener('change', handleLeadListChange);
+      el.leadsMobileList.addEventListener('click', handleLeadListClick);
+      el.leadsMobileList.addEventListener('change', handleLeadListChange);
+
+      // Lead Modal Sync (Fee Paid Checkbox <-> Status Dropdown)
+      el.leadFeePaid.addEventListener('change', () => {
+        const feePaidLabel = getFeePaidStatusLabel();
+        if (el.leadFeePaid.checked) {
+          el.leadStatus.value = feePaidLabel;
+        } else if (el.leadStatus.value.toLowerCase() === 'fee paid') {
+          el.leadStatus.value = statusTags.find(s => s.toLowerCase() !== 'fee paid') || statusTags[0] || 'Initial Enquiry';
+        }
+      });
+
+      el.leadStatus.addEventListener('change', () => {
+        el.leadFeePaid.checked = el.leadStatus.value.toLowerCase() === 'fee paid';
+      });
+
+      el.modalCourseTagsPicker.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-modal-course]');
+        if (!btn) return;
+        const tag = btn.dataset.modalCourse;
+        if (modalSelectedCourses.includes(tag)) {
+          modalSelectedCourses = modalSelectedCourses.filter(t => t !== tag);
+        } else {
+          modalSelectedCourses.push(tag);
+        }
+        renderModalCoursePicker();
+      });
+
+      el.btnClearModalReminder.addEventListener('click', () => {
+        el.leadReminderDate.value = '';
+        el.leadReminderNote.value = '';
+      });
+
+      // Save Lead Form
+      el.leadForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = el.editLeadId.value;
+        const name = el.leadName.value.trim();
+        const phone = el.leadPhone.value.trim();
+        if (!name || !phone) return;
+
+        const status = el.leadStatus.value;
+        const feePaid = el.leadFeePaid.checked || status.toLowerCase() === 'fee paid';
+        const dateAdded = el.leadDateAdded.value ? new Date(el.leadDateAdded.value).toISOString() : new Date().toISOString();
+        const remDateVal = el.leadReminderDate.value;
+        const remNoteVal = el.leadReminderNote.value.trim();
+
+        const reminder = remDateVal
+          ? { datetime: new Date(remDateVal).toISOString(), note: remNoteVal, done: false }
+          : null;
+
+        if (id) {
+          const existing = leads.find(l => l.id === id);
+          if (existing) {
+            existing.studentId = el.leadStudentId.value.trim();
+            existing.name = name;
+            existing.phone = phone;
+            existing.email = el.leadEmail.value.trim();
+            existing.status = feePaid ? getFeePaidStatusLabel() : status;
+            existing.feePaid = feePaid;
+            existing.courseTags = [...modalSelectedCourses];
+            existing.dateAdded = dateAdded;
+            existing.notes = el.leadNotes.value.trim();
+            existing.reminder = reminder;
+          }
+          showToast(`Updated "${name}".`);
+        } else {
+          leads.unshift({
+            id: generateId(),
+            studentId: el.leadStudentId.value.trim(),
+            name,
+            phone,
+            email: el.leadEmail.value.trim(),
+            status: feePaid ? getFeePaidStatusLabel() : status,
+            feePaid,
+            courseTags: [...modalSelectedCourses],
+            dateAdded,
+            notes: el.leadNotes.value.trim(),
+            reminder
+          });
+          showToast(`Created lead "${name}".`);
+        }
+
+        saveState();
+        closeModal(el.leadModal);
+        renderAll();
+      });
+
+      // Tag Manager Events
+      el.tabManageStatus.addEventListener('click', () => {
+        tagManagerTab = 'status';
+        renderTagManagerList();
+      });
+
+      el.tabManageCourse.addEventListener('click', () => {
+        tagManagerTab = 'course';
+        renderTagManagerList();
+      });
+
+      el.addTagForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const newTag = el.newTagNameInput.value.trim();
+        if (!newTag) return;
+
+        const list = tagManagerTab === 'status' ? statusTags : courseTags;
+        if (list.some(t => t.toLowerCase() === newTag.toLowerCase())) {
+          showToast('That tag already exists.', 'info');
+          return;
+        }
+        list.push(newTag);
+        el.newTagNameInput.value = '';
+        saveState();
+        renderTagManagerList();
+        renderAll();
+        showToast(`Added tag "${newTag}".`);
+      });
+
+      el.tagManagerList.addEventListener('click', (e) => {
+        const saveBtn = e.target.closest('[data-save-tag-idx]');
+        if (saveBtn) {
+          const idx = Number(saveBtn.dataset.saveTagIdx);
+          const input = el.tagManagerList.querySelector(`[data-tag-edit-input="${idx}"]`);
+          const newVal = input ? input.value.trim() : '';
+          if (!newVal) return;
+
+          const list = tagManagerTab === 'status' ? statusTags : courseTags;
+          const oldVal = list[idx];
+          if (oldVal === newVal) return;
+
+          list[idx] = newVal;
+          // Propagate rename to all existing leads
+          if (tagManagerTab === 'status') {
+            leads.forEach(l => {
+              if (l.status === oldVal) l.status = newVal;
+            });
+            if (activeStatusFilter === oldVal) activeStatusFilter = newVal;
+          } else {
+            leads.forEach(l => {
+              if (l.courseTags) {
+                l.courseTags = l.courseTags.map(c => (c === oldVal ? newVal : c));
+              }
+            });
+            if (activeCourseFilter === oldVal) activeCourseFilter = newVal;
+          }
+
+          saveState();
+          renderTagManagerList();
+          renderAll();
+          showToast(`Renamed "${oldVal}" to "${newVal}".`);
+          return;
+        }
+
+        const removeBtn = e.target.closest('[data-remove-tag-idx]');
+        if (removeBtn) {
+          const idx = Number(removeBtn.dataset.removeTagIdx);
+          const list = tagManagerTab === 'status' ? statusTags : courseTags;
+          if (tagManagerTab === 'status' && list.length <= 1) {
+            showToast('You must keep at least one Lead Status.', 'error');
+            return;
+          }
+          const removed = list.splice(idx, 1)[0];
+          if (tagManagerTab === 'status') {
+            const fallback = list[0];
+            leads.forEach(l => {
+              if (l.status === removed) l.status = fallback;
+            });
+            if (activeStatusFilter === removed) activeStatusFilter = null;
+          } else {
+            leads.forEach(l => {
+              if (l.courseTags) l.courseTags = l.courseTags.filter(c => c !== removed);
+            });
+            if (activeCourseFilter === removed) activeCourseFilter = null;
+          }
+
+          saveState();
+          renderTagManagerList();
+          renderAll();
+          showToast(`Removed tag "${removed}".`, 'info');
+        }
+      });
+
+      // Quick Reminder Modal Events
+      el.reminderForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const lead = leads.find(l => l.id === el.reminderLeadId.value);
+        if (!lead || !el.quickReminderDate.value) return;
+
+        lead.reminder = {
+          datetime: new Date(el.quickReminderDate.value).toISOString(),
+          note: el.quickReminderNote.value.trim(),
+          done: false
+        };
+        saveState();
+        closeModal(el.reminderModal);
+        renderAll();
+        showToast(`Callback scheduled for ${lead.name}.`);
+      });
+
+      el.btnRemoveReminder.addEventListener('click', () => {
+        const lead = leads.find(l => l.id === el.reminderLeadId.value);
+        if (!lead) return;
+        lead.reminder = null;
+        saveState();
+        closeModal(el.reminderModal);
+        renderAll();
+        showToast('Callback reminder removed.', 'info');
+      });
+
+      // Calendar Navigation & Interactions
+      el.btnCalToday.addEventListener('click', () => {
+        const now = new Date();
+        calYear = now.getFullYear();
+        calMonth = now.getMonth();
+        selectedCalDateStr = toDateKey(now);
+        renderCalendar();
+      });
+
+      el.btnCalPrev.addEventListener('click', () => {
+        calMonth--;
+        if (calMonth < 0) {
+          calMonth = 11;
+          calYear--;
+        }
+        renderCalendar();
+      });
+
+      el.btnCalNext.addEventListener('click', () => {
+        calMonth++;
+        if (calMonth > 11) {
+          calMonth = 0;
+          calYear++;
+        }
+        renderCalendar();
+      });
+
+      el.calendarGrid.addEventListener('click', (e) => {
+        const cell = e.target.closest('[data-cal-date]');
+        if (!cell) return;
+        selectedCalDateStr = cell.dataset.calDate;
+        renderCalendar();
+      });
+
+      el.selectedDateList.addEventListener('click', (e) => {
+        const doneBtn = e.target.closest('[data-toggle-reminder-done]');
+        if (doneBtn) {
+          const lead = leads.find(l => l.id === doneBtn.dataset.toggleReminderDone);
+          if (lead && lead.reminder) {
+            lead.reminder.done = !lead.reminder.done;
+            saveState();
+            renderAll();
+            showToast(lead.reminder.done ? 'Callback marked as done.' : 'Callback marked as pending.');
+          }
+          return;
+        }
+        const remBtn = e.target.closest('[data-open-reminder]');
+        if (remBtn) {
+          openReminderModal(remBtn.dataset.openReminder);
+        }
+      });
+
+      el.allPendingCallbacksList.addEventListener('click', (e) => {
+        const remBtn = e.target.closest('[data-open-reminder]');
+        if (remBtn) {
+          openReminderModal(remBtn.dataset.openReminder);
+        }
+      });
+
+      // Upload Modal Events
+      el.csvDropZone.addEventListener('click', (e) => {
+        if (e.target.id === 'btnDownloadSample') return;
+        el.csvFileInput.click();
+      });
+
+      el.csvDropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        el.csvDropZone.classList.add('border-brand-500', 'bg-brand-50/40');
+      });
+
+      el.csvDropZone.addEventListener('dragleave', () => {
+        el.csvDropZone.classList.remove('border-brand-500', 'bg-brand-50/40');
+      });
+
+      el.csvDropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        el.csvDropZone.classList.remove('border-brand-500', 'bg-brand-50/40');
+        const file = e.dataTransfer.files[0];
+        if (file) readUploadedFile(file);
+      });
+
+      el.csvFileInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (file) readUploadedFile(file);
+      });
+
+      function readUploadedFile(file) {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          el.pasteCsvArea.value = ev.target.result || '';
+          parseUploadedText(el.pasteCsvArea.value);
+        };
+        reader.readAsText(file);
+      }
+
+      el.pasteCsvArea.addEventListener('input', () => parseUploadedText(el.pasteCsvArea.value));
+      el.uploadDefaultStatus.addEventListener('change', () => parseUploadedText(el.pasteCsvArea.value));
+      el.uploadBatchCourse.addEventListener('change', () => parseUploadedText(el.pasteCsvArea.value));
+
+      el.btnDownloadSample.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const sample = [
+          'Student ID,Name,Phone,Email,Status,Courses,Notes',
+          'BP-2026-201,Ananya Menon,+91 98470 11223,ananya@example.com,Initial Enquiry,NEET Rep,Interested in hostel',
+          'BP-2026-202,Rohan George,+91 94472 55667,rohan@example.com,Details Shared,JEE Rep; BTS JEE,Shared fee details'
+        ].join('\n');
+        const blob = new Blob([sample], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'brilliant_pala_sample_leads.csv';
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      el.btnConfirmImport.addEventListener('click', () => {
+        parseUploadedText(el.pasteCsvArea.value);
+        if (parsedUploadLeads.length === 0) {
+          showToast('No valid leads found to import.', 'error');
+          return;
+        }
+        leads = [...parsedUploadLeads, ...leads];
+        const count = parsedUploadLeads.length;
+        parsedUploadLeads = [];
+        saveState();
+        closeModal(el.uploadModal);
+        renderAll();
+        showToast(`Imported ${count} lead(s) successfully.`);
+      });
+
+      // Confirm Delete Modal Action
+      el.btnConfirmDeleteAction.addEventListener('click', () => {
+        if (typeof pendingDeleteCallback === 'function') {
+          pendingDeleteCallback();
+          pendingDeleteCallback = null;
+        }
+        closeModal(el.confirmModal);
+      });
+
+      // Global Modal Close Buttons & Backdrop Clicks
+      document.querySelectorAll('[data-close-modal]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const modal = document.getElementById(btn.dataset.closeModal);
+          if (modal) closeModal(modal);
+        });
+      });
+
+      [el.leadModal, el.tagManagerModal, el.reminderModal, el.uploadModal, el.confirmModal].forEach(modal => {
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) closeModal(modal);
+        });
+      });
+
+      // ==========================================
+      // 15. Initial Boot
+      // ==========================================
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
